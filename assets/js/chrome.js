@@ -31,18 +31,16 @@
      the current page; links to a section of the home page have none. */
   var NAV_LINKS = [
     { href: "./",                  text: "Home",           page: "index.html" },
+    { href: "WinterConcert.html",  text: "Winter Concert", page: "winterconcert.html" },
     { href: "./#donate",           text: "Donate" },
     { href: "sweatshirts.html",    text: "Buy a Hoodie",   page: "sweatshirts.html" },
-    /* Winter Concert is hidden from the menu (2026-11-24). The page is still
-       live and still listed in the footer; put this line back to show it. */
-    /* { href: "WinterConcert.html",  text: "Winter Concert", page: "winterconcert.html" }, */
     { href: "./#connect",          text: "Connect" }
   ];
 
   var FOOTER_PAGES = [
     { href: "./",                 text: "Home" },
-    { href: "sweatshirts.html",   text: "Buy a Music Hoodie" },
     { href: "WinterConcert.html", text: "Winter Concert" },
+    { href: "sweatshirts.html",   text: "Buy a Music Hoodie" },
     { href: "./#donate",          text: "Donate" }
   ];
 

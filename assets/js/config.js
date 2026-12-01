@@ -39,21 +39,21 @@ window.AMPLIFY_CONFIG = {
      While this is "", the order form still displays but checkout is
      replaced with a friendly "ordering opens soon" message.
 
-     TEST MODE: the ID below is the Sandbox one, so checkout uses fake
-     money and the store shows a "Test mode" notice. To take real payments
-     again, paste the Live ID below and set PAYPAL_SANDBOX to false. Both
-     IDs are safe to keep here: a Client ID is public by design and cannot
-     move money on its own.
+     LIVE MODE: the ID below is the Live one, so checkout takes real money.
+     To test instead, paste the Sandbox ID below and set PAYPAL_SANDBOX to
+     true - the store then shows a "Test mode" notice. Both IDs are safe to
+     keep here: a Client ID is public by design and cannot move money on its
+     own.
 
        Live:    BAAHltazF3vq2h4QEZGwDIkLDOb-A5K-Lp_85FNCEJZemOhZD3VIREz5calvFV8lkoaANHZ0w9kPlIENPw
        Sandbox: BAAjr9szStrjnm7Q989se5CZjvfqvMFZ-wdVTqXZu7FD2xVYhXlPJehgegC-acJmi2vcv-BD2_MLvwv5AQ
      ---------------------------------------------------------------------- */
-  PAYPAL_CLIENT_ID: "BAAjr9szStrjnm7Q989se5CZjvfqvMFZ-wdVTqXZu7FD2xVYhXlPJehgegC-acJmi2vcv-BD2_MLvwv5AQ",
+  PAYPAL_CLIENT_ID: "BAAHltazF3vq2h4QEZGwDIkLDOb-A5K-Lp_85FNCEJZemOhZD3VIREz5calvFV8lkoaANHZ0w9kPlIENPw",
 
   /* true  = the Client ID above is a SANDBOX (fake money) ID. The store shows
              a "Test mode" notice so real parents know not to use it.
      false = LIVE ID, real payments. Set this when you switch to Live. */
-  PAYPAL_SANDBOX: true,
+  PAYPAL_SANDBOX: false,
 
   /* ----------------------------------------------------------------------
      ORDER RECORDING           (leave "" to skip — see README.md)
