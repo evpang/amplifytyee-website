@@ -200,7 +200,9 @@ window.AMPLIFY_CONFIG = {
       PRODUCTS: [
         { id: "combo",       code: "Combo",        name: "Concert Combo (Flower, Cookie & Card)", price: 11.00, available: true, image: "assets/img/WinterConcert/concert-combo.jpg" },
         { id: "happy-lemon", code: "HappyLemonGC", name: "Happy Lemon $25 Gift Card",             price: 25.00, available: true, image: "assets/img/WinterConcert/happy-lemon.jpg"   },
-        { id: "kizuki",      code: "KizukiGC",     name: "Kizuki Ramen $25 Gift Card",            price: 25.00, available: true, image: "assets/img/WinterConcert/kizuki-ramen.jpg"  }
+        { id: "kizuki",      code: "KizukiGC",     name: "Kizuki Ramen $25 Gift Card",            price: 25.00, available: true, image: "assets/img/WinterConcert/kizuki-ramen.jpg"  },
+        { id: "reindeer",    code: "REINDEER",     name: "Reindeer Headband",                     price:  5.00, available: true, image: "assets/img/WinterConcert/reindeer-headband.jpg" },
+        { id: "hot-cocoa",   code: "HOTCOCOA",     name: "Hot Chocolate",                         price:  5.00, available: true, image: "assets/img/WinterConcert/hot-chocolate.jpg" }
       ],
 
       THANK_YOU: "Your order will be ready for pickup at the winter concert.",
