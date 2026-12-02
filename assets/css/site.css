@@ -177,9 +177,19 @@ p { margin: 0 0 1em; }
   filter: drop-shadow(0 8px 16px rgba(20, 20, 30, .18));
 }
 @media (max-width: 680px) {
-  .donation-card { flex-direction: column-reverse; }
-  .donation-card-img { width: min(160px, 48%); align-self: center; }
+  .donation-card { flex-direction: column-reverse; gap: 12px; }
+  .donation-card-img { width: min(130px, 40%); align-self: center; }
 }
+
+/* This card sits at the very top of the home page, so it is kept as tight as
+   it can be: the band's padding, the card's own padding, the space under the
+   heading, and the tag - which was the tallest thing in the card and set its
+   height on its own. */
+#donation-details { padding: 10px 0; }
+#donation-details .card { padding: 14px 20px; }
+#donation-details .donation-card { gap: clamp(14px, 2vw, 24px); }
+#donation-details .donation-card-copy h2 { margin-bottom: 6px; }
+#donation-details .donation-card-img { width: clamp(88px, 9.5vw, 116px); }
 .section-head p { color: var(--ink-soft); margin-bottom: 0; }
 
 /* Cards ------------------------------------------------------------------ */
