@@ -159,6 +159,27 @@ p { margin: 0 0 1em; }
 .section { padding: clamp(28px, 3.4vw, 44px) 0; }
 .section-alt { background: var(--bg-alt); border-block: 1px solid var(--line); }
 .section-head { max-width: 66ch; margin-bottom: 30px; }
+
+/* Home page: the "Tell Us About Your Donation" card, copy left, name tag
+   right. The tag PNG is transparent, so drop-shadow follows its outline
+   where a box-shadow would draw a rectangle around it. */
+.donation-card { display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); }
+.donation-card-copy { flex: 1 1 320px; min-width: 0; }
+.donation-card-copy h2 { margin-top: 0; }
+.donation-card-copy p { color: var(--ink-soft); }
+.donation-card-copy p a {
+  color: var(--red); font-weight: 650;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+}
+.donation-card-copy p a:hover { color: var(--red-dark); text-decoration-thickness: 2.5px; }
+.donation-card-img {
+  flex: none; width: clamp(104px, 13vw, 150px); height: auto;
+  filter: drop-shadow(0 8px 16px rgba(20, 20, 30, .18));
+}
+@media (max-width: 680px) {
+  .donation-card { flex-direction: column-reverse; }
+  .donation-card-img { width: min(160px, 48%); align-self: center; }
+}
 .section-head p { color: var(--ink-soft); margin-bottom: 0; }
 
 /* Cards ------------------------------------------------------------------ */
@@ -176,15 +197,17 @@ p { margin: 0 0 1em; }
 /* SVG icons shown in front of a card title (wallet, Facebook, YouTube), sized like the emoji icons. */
 .title-icon { width: 1.1em; height: 1.1em; vertical-align: -0.18em; margin-right: .35em; }
 
-/* A card title that is itself a link (Facebook, YouTube). Always underlined so it
-   reads as a link on phones too, not just on hover, and without relying on colour. */
-.card h3 a {
+/* A card title that is itself a link (Facebook, YouTube, the donation card).
+   Always underlined so it reads as a link on phones too, not just on hover,
+   and without relying on colour. */
+.card h3 a, .card h2 a {
   text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
 }
-.card h3 a:hover { color: var(--red-dark); text-decoration-thickness: 2.5px; }
+.card h3 a:hover, .card h2 a:hover { color: var(--red-dark); text-decoration-thickness: 2.5px; }
 /* "Opens another site" arrow. inline-block keeps it out of the underline;
    the empty alt text stops screen readers announcing "north east arrow". */
-.card h3 a[target="_blank"]::after {
+.card h3 a[target="_blank"]::after,
+.card h2 a[target="_blank"]::after {
   content: "\2197"; content: "\2197" / "";
   display: inline-block; margin-left: .3em; text-decoration: none; font-weight: 600;
 }
