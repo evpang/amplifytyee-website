@@ -41,7 +41,8 @@
     { href: "./",                 text: "Home" },
     { href: "WinterConcert.html", text: "Winter Concert" },
     { href: "sweatshirts.html",   text: "Buy a Music Hoodie" },
-    { href: "./#donate",          text: "Donate" }
+    { href: "./#donate",          text: "Donate" },
+    { href: "DonationDetails.html", text: "Tell Us About Your Donation" }
   ];
 
   /* Inline brand icons: Simple Icons paths, kept here so no page repeats them. */
