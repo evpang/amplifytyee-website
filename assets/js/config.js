@@ -63,6 +63,17 @@ window.AMPLIFY_CONFIG = {
      ---------------------------------------------------------------------- */
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzldTCTa4120yKexV66tZ74W3y-3J7GOPy_aZjGyosHml-x2ADbletvVgJ58zOzvsnG/exec",
 
+  /* ----------------------------------------------------------------------
+     DONATION RECORDING        (DonationDetails.html only)
+
+     The donation form is handled by a SECOND Apps Script project, living in
+     its own spreadsheet: apps-script/CodeDonation.gs. Paste that project's
+     web-app /exec URL here. Leave it "" and the form will tell the family to
+     email us instead - it never posts a donation to the order recorder,
+     which would file it as an empty order.
+     ---------------------------------------------------------------------- */
+  DONATIONS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz4anopYOG_7dfLiYj4dFxtecLuQlajWBxUlgjwg5i5UgVlU2ClZXyiDr99Ph2gFV9n/exec",
+
   /* Where order notifications are sent / who parents should contact. */
   CONTACT_EMAIL: "amplifytyee@gmail.com",
 

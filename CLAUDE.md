@@ -52,7 +52,7 @@ items* at the bottom (with the date).
   like the real thing (minus the social icons). The four copies are byte-identical on purpose -
   **when you change a menu or footer link, change it in `chrome.js` AND in all four fallbacks**,
   then confirm they still match:
-  `python -c "import io,hashlib;[print(f, hashlib.md5(io.open(f,encoding='utf-8').read()[io.open(f,encoding='utf-8').read().index('<noscript>'):].encode()).hexdigest()[:8]) for f in ['index.html','sweatshirts.html','WinterConcert.html','thank-you.html']]"`
+  `python -c "import io,hashlib;[print(f, hashlib.md5(io.open(f,encoding='utf-8').read()[io.open(f,encoding='utf-8').read().index('<noscript>'):].encode()).hexdigest()[:8]) for f in ['index.html','sweatshirts.html','WinterConcert.html','thank-you.html','DonationDetails.html']]"`
   (the store pages also have their own second `<noscript>` saying ordering needs JavaScript).
 - **Verify visual changes in the browser** at desktop width and at 375px (mobile) before
   reporting: no horizontal overflow, nothing wrapping badly. Measure with JS where possible,
@@ -73,6 +73,9 @@ items* at the bottom (with the date).
 | `assets/css/site.css` | Shared styles and design tokens (`:root` vars; brand red `--red: #b3202e`) |
 | `assets/css/store.css` | Order form styles (only loaded by `sweatshirts.html`) |
 | `assets/js/chrome.js` | **The header menu and the footer, for every page.** Two `<script src="assets/js/chrome.js?v=N" data-chrome="header\|footer">` tags per page render their part in place while the page parses (no flash). Holds `NAV_LINKS`, `FOOTER_PAGES`, the contact email, the Facebook/YouTube URLs and their inline SVGs, the skip link and the footer year. Marks the current page with `aria-current="page"` by matching the file name in a link's `page` key - a new page needs its file name there. **Bump the `?v=` in all four pages when you edit it**, same as the CSS |
+| `DonationDetails.html` | Records a gift that arrived some other way (PayPal, Zelle, check, Benevity, a company portal, volunteer hour matching). **No products, no payment, no PayPal SDK** - it is not a store, takes no `data-store`, and is driven by `assets/js/donation.js`, not `order.js`. Same student questions as the ordering pages plus a `Donation path` dropdown; it POSTs `{kind:"donation", ...}` to the same Apps Script. Unlisted in the menu so far - add it to `NAV_LINKS` (and the five fallbacks) if it should appear |
+| `apps-script/CodeDonation.gs` | **A second, separate Apps Script project**, created from the donations spreadsheet (Extensions -> Apps Script), with its own `/exec` URL and its own `SCRIPT_VERSION`. `Code.gs` knows nothing about donations and donations know nothing about orders, so neither deploy can break the other. Writes one row per submission to that spreadsheet's **Donations** tab (Timestamp, First Name, Last Name, Elective, Level, Parent Email, Donation Path, Confirmed?), created with its headers on the first submission, then emails the board and the parent. `doGet` = health check (prints version, tab and columns). `testDonation` = manual end-to-end test. One project can only have one `doPost`, which is why this is a separate project rather than a second file in the order project |
+| `assets/js/donation.js` | Validates those six fields and POSTs them. Deliberately separate from `order.js`: no totals, no SDK, no receipt maths. Reuses `store.css` for the panels, fields and the confirmation box |
 | `assets/js/nav.js` | Home page only: moves the menu highlight between Home / Donate / Connect. Loaded last, after the header exists |
 | `flyerWithFBYoutube.html`, `donateFlyer.html` | Two self-contained one-page printable flyers (own inline <style>, US Letter). Same content, different QR band: Donate/Hoodie/Facebook/YouTube vs PayPal/Zelle/Hoodie. QR codes are pre-generated SVGs in `assets/img/qr-*.svg` |
 | `thank-you.html` | Unlisted thank-you page for parents who ordered (`noindex, nofollow`, nothing links to it; share the URL). Thank-you hero, an "Every Note Matters" donate panel with the PayPal and Zelle buttons, and three YouTube slots. Shell comes from `site.css`; the page-only CSS sits in its own `<style>`. **The videos are the `VIDEOS` array at the bottom** - paste an ID or any YouTube link; an empty id shows a placeholder box. Embeds use `youtube-nocookie.com` and lazy-load. The PayPal donate page itself cannot be iframed (`X-Frame-Options: SAMEORIGIN`), so the buttons open PayPal in a new tab; a popup-on-page flow would need PayPal's Donate SDK and a `hosted_button_id` |
@@ -319,7 +322,14 @@ mode** (Live Client ID verified as `production`, buttons render, no test notice)
 buttons (PayPal campaign + Zelle), Tyee Music logo in header, Facebook/YouTube in menu and
 cards.
 
-**Apps Script is current: `2026-11-24i` deployed and confirmed live.** Products carry a short
+**Apps Script: `2026-12-01a` in the repo, NOT yet deployed.** It adds `recordDonation()`: a POST
+carrying `kind: "donation"` goes to the **Donations** tab (Timestamp, First Name, Last Name,
+Elective, Level, Parent Email, Donation Path, Confirmed?) and emails the board and the parent,
+**`apps-script/Code.gs` is untouched by the donation work and still matches what is deployed
+(`2026-11-24i`).** Donations are handled by the separate `apps-script/CodeDonation.gs` project,
+which the maintainer has not created yet: until its `/exec` URL is in `DONATIONS_SCRIPT_URL`
+(`config.js`), the form shows "we could not record this automatically, please email us" and posts
+nowhere - deliberately, so a donation can never be filed as an empty order.** Products carry a short
 `code` in `config.js` (Red/White/Black/Grey, Combo/HappyLemonGC/KizukiGC): the page sends it as
 `product` and the full name as `productName`, so the Sheet stores codes (Product column and
 Order Summary) while the emails read the long names - `summarise(items, useLongName)` builds

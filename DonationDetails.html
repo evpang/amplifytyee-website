@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tell Us About Your Donation &mdash; Amplify Tyee</title>
+<meta name="description" content="Let Amplify Tyee know about a donation made through PayPal, Zelle, a check, Benevity, a company portal, or volunteer hour matching, so it can be credited to your student&rsquo;s music program.">
+<link rel="canonical" href="https://amplifytyee.org/DonationDetails.html">
+<meta property="og:title" content="Tell Us About Your Donation">
+<meta property="og:description" content="Record a donation so we can credit your student&rsquo;s music program.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://amplifytyee.org/DonationDetails.html">
+<meta name="theme-color" content="#b3202e">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css?v=2026-11-24g">
+<link rel="stylesheet" href="assets/css/store.css?v=2026-11-24g">
+<style>
+/* Page-only: no products here, so the single column can be narrower than the
+   store pages, and the donation dropdown gets a sensible maximum width. */
+.donate-wrap { max-width: 720px; }
+.path-field select { width: 100%; max-width: 340px; }
+.donation-note { font-size: .95rem; margin-top: 14px; }
+
+/* The name tag sits beside the hero copy. The PNG has a transparent
+   background, so no card is needed: drop-shadow follows the tag's own shape
+   where a box-shadow would draw a rectangle. The shared feather mask is off,
+   as it would eat the tag's corners and its strap. */
+.store-hero-row { align-items: center; }
+.store-hero-img {
+  width: clamp(140px, 19vw, 210px);
+  -webkit-mask-image: none; mask-image: none;
+  filter: drop-shadow(0 8px 16px rgba(20, 20, 30, .18));
+}
+@media (max-width: 760px) { .store-hero-img { width: min(200px, 55%); } }
+</style>
+</head>
+<body>
+
+<noscript>
+  <!-- Fallback when JavaScript is off, so the site is still navigable. The real
+       menu is rendered by assets/js/chrome.js; keep these links in step with
+       NAV_LINKS there. Identical on every page. -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="assets/img/logo.png" alt="" width="52" height="52">
+        <span><span class="brand-name">Amplify Tyee</span><span class="brand-sub">Music Booster Club</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="./">Home</a>
+        <a href="WinterConcert.html">Winter Concert</a>
+        <a href="./#donate">Donate</a>
+        <a href="sweatshirts.html">Buy a Hoodie</a>
+        <a href="./#connect">Connect</a>
+      </nav>
+    </div>
+  </header>
+</noscript>
+<script src="assets/js/chrome.js?v=4" data-chrome="header"></script>
+
+<main id="main">
+
+  <section class="store-hero">
+    <div class="wrap store-hero-row">
+      <div class="store-hero-copy">
+      <h1>Tell Us About Your Donation</h1>
+      <p class="lede">
+        Gifts reach us by many routes, and most arrive with
+        no student&rsquo;s name attached. As a small token of our appreciation, if you have donated to Amplify Tyee this year or matched your volunteer hours and would 
+        like to pick up a  complimentary name tag during the Winter Concert( Dec 9 and Dec 15, 2026 ) , please fill out this form for our records. 
+        Thank you for supporting Tyee Music!
+      </p>
+      </div>
+      <img class="store-hero-img" src="assets/img/donation-tag.png"
+           alt="Tyee Music 2026-27 bag tag: the Band Orchestra Choir logo on a dark red tag with an orange strap, lines for Name and Contact, and &ldquo;Thank you for your support&rdquo; beneath"
+           width="620" height="775">
+    </div>
+  </section>
+
+  <div class="wrap store-wrap donate-wrap">
+
+    <!-- Confirmation, revealed once the form is sent ------------------- -->
+    <div id="donation-success" class="receipt" hidden tabindex="-1">
+      <div class="receipt-check" aria-hidden="true">&#10003;</div>
+      <h2>Thank you &mdash; for submitting the details. Please pick up the complimentary name tag during your child's Winter Concert</h2>
+      <p>Dec 9, 2026 for Entry and Intermediate Band, Orchestra and Entry Choir</p>
+      <p>Dec 15, 2026 for Advanced Band, Orchestra and Intermediate & Advanced Choir</p>
+      <div id="donation-summary"></div>
+      <p class="receipt-note">
+        Questions? Email <a href="mailto:amplifytyee@gmail.com">amplifytyee@gmail.com</a>.
+      </p>
+    </div>
+
+    <form id="donation-form" novalidate>
+
+      <!-- Student information ------------------------------------------ -->
+      <fieldset class="panel">
+        <legend><span class="step-num">1</span> Student Information</legend>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="firstName">First Name <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="firstName" name="firstName" autocomplete="given-name" required>
+            <p class="err" data-err-for="firstName" hidden></p>
+          </div>
+          <div class="field">
+            <label for="lastName">Last Name <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="lastName" name="lastName" autocomplete="family-name" required>
+            <p class="err" data-err-for="lastName" hidden></p>
+          </div>
+        </div>
+
+        <fieldset class="field choice-group" id="elective-group">
+          <legend>Elective: <span class="req" aria-hidden="true">*</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="elective" value="Band"> <span>Band</span></label>
+            <label class="choice"><input type="radio" name="elective" value="Choir"> <span>Choir</span></label>
+            <label class="choice"><input type="radio" name="elective" value="Orchestra"> <span>Orchestra</span></label>
+          </div>
+          <p class="err" data-err-for="elective" hidden></p>
+        </fieldset>
+
+        <fieldset class="field choice-group" id="level-group" data-choice-label="Level">
+          <legend>Level(Grade): <span class="req" aria-hidden="true">*</span><span class="help" tabindex="0"
+            role="note" aria-label="Choose based on your child&rsquo;s level. If you don&rsquo;t know, choose based on grade."><span
+            class="help-mark" aria-hidden="true">?</span><span class="help-bubble" aria-hidden="true">Choose based on your
+            child&rsquo;s level. If you don&rsquo;t know, choose based on grade.</span></span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="level" value="Entry(6)"> <span>Entry(6)</span></label>
+            <label class="choice"><input type="radio" name="level" value="Intermediate(7)"> <span>Intermediate(7)</span></label>
+            <label class="choice"><input type="radio" name="level" value="Advanced(8)"> <span>Advanced(8)</span></label>
+          </div>
+          <p class="err" data-err-for="level" hidden></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="parentEmail">Parent email: <span class="req" aria-hidden="true">*</span></label>
+          <input type="email" id="parentEmail" name="parentEmail" placeholder="example@example.com"
+                 autocomplete="email" inputmode="email" required>
+          <p class="err" data-err-for="parentEmail" hidden></p>
+        </div>
+      </fieldset>
+
+      <!-- How the donation was made ------------------------------------ -->
+      <fieldset class="panel">
+        <legend><span class="step-num">2</span> Your Donation</legend>
+
+        <div class="field path-field">
+          <label for="donationPath">Donation path: <span class="req" aria-hidden="true">*</span></label>
+          <select id="donationPath" name="donationPath" required>
+            <option value="">Select how you donated&hellip;</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Zelle">Zelle</option>
+            <option value="Check">Check</option>
+            <option value="Benevity">Benevity</option>
+            <option value="Company Portal">Company Portal</option>
+            <option value="Volunteer Hour Matches">Volunteer Hour Matches</option>
+          </select>
+          <p class="hint">How the gift reached us, so we can match it to the right record.</p>
+          <p class="err" data-err-for="donationPath" hidden></p>
+        </div>
+
+        <div class="hero-actions">
+          <button type="submit" id="donation-submit" class="btn btn-primary">Submit</button>
+        </div>
+        <p class="hint" id="donation-status" role="status" aria-live="polite"></p>
+      </fieldset>
+
+      <noscript>
+        <div class="notice notice-warn">
+          <strong>JavaScript is required to send this form.</strong>
+          Please enable JavaScript, or email
+          <a href="mailto:amplifytyee@gmail.com">amplifytyee@gmail.com</a> with your
+          student&rsquo;s name, elective, level, and how you donated.
+        </div>
+      </noscript>
+    </form>
+
+  </div>
+</main>
+
+<script src="assets/js/chrome.js?v=4" data-chrome="footer"></script>
+<noscript>
+  <!-- Fallback footer; keep in step with FOOTER_PAGES in assets/js/chrome.js. -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-bottom">
+        <a href="./">Home</a> &middot;
+        <a href="WinterConcert.html">Winter Concert</a> &middot;
+        <a href="sweatshirts.html">Buy a Music Hoodie</a> &middot;
+        <a href="./#donate">Donate</a> &middot;
+        <a href="mailto:amplifytyee@gmail.com">amplifytyee@gmail.com</a><br>
+        &copy; Amplify Tyee &middot; A nonprofit booster club supporting the Tyee Middle School music department.
+      </div>
+    </div>
+  </footer>
+</noscript>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/donation.js"></script>
+</body>
+</html>
