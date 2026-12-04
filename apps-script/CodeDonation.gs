@@ -30,15 +30,15 @@
 
 /* Bump this with every paste into the editor: the health check prints it, so
    you can tell which code the live /exec is actually running. */
-var SCRIPT_VERSION = "2026-12-01b";
+var SCRIPT_VERSION = "2026-12-03b";
 
 var BOARD_EMAIL = "amplifytyee@gmail.com";   // reply-to on the parent's email
-var NOTIFY_BOARD = false;                    // true = email the board on every
-                                             // submission. Off: they are all on
-                                             // the Donations tab anyway, and the
-                                             // board address does not want one
-                                             // message per family.
-var SEND_PARENT_CONFIRMATION = true;         // thank the parent by email
+var BCC_BOARD = true;                        // blind-copy the board on the
+                                             // family's thank-you, so there is
+                                             // one email rather than two and
+                                             // the family never sees the
+                                             // club address in the copy list.
+                                             // Set false to send only to them.
 var DONATIONS_SHEET = "Donations";
 
 var DONATION_HEADERS = [
@@ -126,50 +126,40 @@ function sheet(name, headers) {
 
 function notify(d) {
   var student = ((d.firstName || "") + " " + (d.lastName || "")).trim();
-  var about = [d.elective, d.level].filter(Boolean).join(", ");
   var path = d.donationPath || "";
 
-  if (NOTIFY_BOARD) try {
-    MailApp.sendEmail(
-      BOARD_EMAIL,
-      "New donation details: " + student + (path ? " (" + path + ")" : ""),
-      ["A family told us about a donation.",
-       "",
-       "Student:  " + student + (about ? " (" + about + ")" : ""),
-       "Path:     " + path,
-       "Parent:   " + (d.parentEmail || ""),
-       "",
-       "It is on the " + DONATIONS_SHEET + " tab, waiting to be confirmed."
-      ].join("\n")
-    );
-  } catch (err) {
-    console.error("Board donation email failed: " + err);
-  }
+  /* One email: the family's thank-you, with the board blind-copied so a
+     submission still lands in the club inbox. With no address given - which
+     the form does not allow, but a stray POST might - it goes to the board
+     alone, so nothing is silent. */
+  var to = d.parentEmail || BOARD_EMAIL;
 
-  if (!SEND_PARENT_CONFIRMATION || !d.parentEmail) return;
+  var options = {
+    to: to,
+    subject: "Thank you from Amplify Tyee",
+    body: ["Hi,",
+           "",
+           "Thank you for supporting Tyee Music! We have noted your donation" +
+             (path ? " by " + path : "") + " for " + student + ".",
+           "",
+           "As a token of our appreciation, please pick up the complimentary ",
+           "name tag at your child's upcoming Winter Concert(Entry/Intermediate Dec 9th, Advanced Dec 15th)",
+           "",
+           "Questions? Just reply to this email or write to " + BOARD_EMAIL + ".",
+           "",
+           "— Amplify Tyee",
+           "Advancing Music Programs, Learning, and Inspiration for Youth"
+          ].join("\n"),
+    name: "Amplify Tyee",
+    replyTo: BOARD_EMAIL
+  };
+
+  if (BCC_BOARD && d.parentEmail) options.bcc = BOARD_EMAIL;
 
   try {
-    MailApp.sendEmail({
-      to: d.parentEmail,
-      subject: "Thank you from Amplify Tyee",
-      body: ["Hi,",
-             "",
-             "Thank you for supporting Tyee Music! We have noted your donation" +
-               (path ? " by " + path : "") + " for " + student + ".",
-             "",
-             "As a token of our appreciation, please pick up the complimentary ",
-             "name tag at your child's upcoming Winter Concert(Entry/Intermediate Dec 9th, Advanced Dec 15th)",
-             "",
-             "Questions? Just reply to this email or write to " + BOARD_EMAIL + ".",
-             "",
-             "— Amplify Tyee",
-             "Advancing Music Programs, Learning, and Inspiration for Youth"
-            ].join("\n"),
-      name: "Amplify Tyee",
-      replyTo: BOARD_EMAIL
-    });
+    MailApp.sendEmail(options);
   } catch (err) {
-    console.error("Parent donation email failed: " + err);
+    console.error("Donation email failed: " + err);
   }
 }
 
