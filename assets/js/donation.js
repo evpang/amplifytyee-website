@@ -138,15 +138,37 @@
        donation. Same shape as recordOrder() in order.js. */
     function wait(ms) { return new Promise(function (go) { setTimeout(go, ms); }); }
 
+    /* As in order.js: the script answers {"ok":false,...} with HTTP 200 when
+       the write fails, so the body has to be read or a lost submission looks
+       like a success. An unreadable body counts as success, as before. */
     function attempt(n) {
       return fetch(url, opts)
         .then(function (r) {
-          if (r.ok) return true;
-          throw new Error("HTTP " + r.status);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.text().then(function (text) {
+            var data = null;
+            try { data = JSON.parse(text); } catch (e) { return true; }
+            if (data && data.ok === false) {
+              // The script answered and said no. That is not a transport
+              // glitch, so a blind no-cors repost would only invent success.
+              var refused = new Error("script said: " + (data.error || "not ok"));
+              refused.scriptRefused = true;
+              throw refused;
+            }
+            return true;
+          }, function () { return true; });
         })
         .catch(function (err) {
           console.warn("[Amplify Tyee] Donation post attempt " + (n + 1) + " failed:", err);
           if (n + 1 < 3) return wait([700, 2000][n] || 2000).then(function () { return attempt(n + 1); });
+          // The script kept refusing, so say so: a no-cors repost cannot be
+          // read and would report a success we have no evidence for.
+          if (err && err.scriptRefused) {
+            console.error("[Amplify Tyee] The script refused to record this donation:", err);
+            return false;
+          }
+          // Transport trouble instead: we cannot read an opaque response, but
+          // the write still lands when the request itself gets through.
           return fetch(url, { method: "POST", mode: "no-cors", body: body })
             .then(function () { return true; })
             .catch(function (e) {

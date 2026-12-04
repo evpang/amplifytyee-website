@@ -22,7 +22,7 @@
    site uses was not updated - most often because "Manage deployments ->
    Edit -> New version" was run on a different deployment than the one whose
    URL is in config.js. */
-var SCRIPT_VERSION = "2026-11-24i";
+var SCRIPT_VERSION = "2026-12-03";
 
 var BOARD_EMAIL = "amplifytyee@gmail.com";   // who gets each order notification
 var SEND_PARENT_CONFIRMATION = true;         // also email the parent a copy
@@ -103,7 +103,7 @@ function doPost(e) {
     var tabs = sheetsFor(order.store);
 
     /* ---- Orders sheet (this store's) ---- */
-    sheet(tabs.orders, ORDER_HEADERS).appendRow([
+    appendRowRetrying(sheet(tabs.orders, ORDER_HEADERS), [
       now,
       order.firstName || "",
       order.lastName || "",
@@ -125,7 +125,7 @@ function doPost(e) {
     /* ---- Line Items sheet (one row per item, for ordering stock) ---- */
     var itemSheet = sheet(tabs.items, ITEM_HEADERS);
     items.forEach(function (i) {
-      itemSheet.appendRow([
+      appendRowRetrying(itemSheet, [
         now,
         order.firstName || "",
         order.lastName || "",
@@ -164,6 +164,24 @@ function summarise(items, useLongName) {
   }).join(", ");
 }
 
+/* One appendRow can fail on a momentary Sheets hiccup. Trying again in the
+   same execution is far cheaper than a round trip to the browser, so every
+   row written by this script goes through here: three goes, half a second
+   apart. The caller still sees the throw if all of them fail. */
+function appendRowRetrying(sh, row) {
+  var tries = 3;
+  for (var i = 1; i <= tries; i++) {
+    try {
+      sh.appendRow(row);
+      return;
+    } catch (err) {
+      if (i === tries) throw err;
+      console.warn("appendRow attempt " + i + " failed, retrying: " + err);
+      Utilities.sleep(500);
+    }
+  }
+}
+
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
                        .setMimeType(ContentService.MimeType.JSON);
@@ -196,7 +214,7 @@ function sheet(name, headers) {
     sh = ss.insertSheet(name);
   }
   if (sh.getLastRow() === 0) {
-    sh.appendRow(headers);
+    appendRowRetrying(sh, headers);
     sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
     sh.setFrozenRows(1);
   }

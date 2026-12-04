@@ -324,21 +324,31 @@ bundle for `env:"production"` vs `env:"sandbox"`. The response is gzipped, so us
 - **User interrupts:** if told "stop", stop immediately and report exactly what was and wasn't
   changed. "Revert" was handled with `git revert` of the last pushed commit (non-destructive).
 
-## Current status and open items (as of 2026-09-20)
+## Current status and open items (as of 2026-12-03)
 
 Done and live: both pages, domain + HTTPS, Google Sheet recording, **PayPal checkout in Live
 mode** (Live Client ID verified as `production`, buttons render, no test notice), donate
 buttons (PayPal campaign + Zelle), Tyee Music logo in header, Facebook/YouTube in menu and
 cards.
 
-**Apps Script: `2026-12-01a` in the repo, NOT yet deployed.** It adds `recordDonation()`: a POST
-carrying `kind: "donation"` goes to the **Donations** tab (Timestamp, First Name, Last Name,
-Elective, Level, Parent Email, Donation Path, Confirmed?) and emails the board and the parent,
-**`apps-script/Code.gs` is untouched by the donation work and still matches what is deployed
-(`2026-11-24i`).** Donations are handled by the separate `apps-script/CodeDonation.gs` project,
-which the maintainer has not created yet: until its `/exec` URL is in `DONATIONS_SCRIPT_URL`
-(`config.js`), the form shows "we could not record this automatically, please email us" and posts
-nowhere - deliberately, so a donation can never be filed as an empty order.** Products carry a short
+**Apps Script: both projects deployed and verified live on 2026-12-03.** Orders
+`apps-script/Code.gs` = `2026-12-03`, donations `apps-script/CodeDonation.gs` = `2026-12-03c`,
+both confirmed through their health checks. Donations live in the separate `CodeDonation.gs`
+project with its own `/exec` URL in `DONATIONS_SCRIPT_URL` (`config.js`); `Code.gs` still knows
+nothing about them.
+
+**Recording is now retried at both ends (2026-12-03).** A parent on a real Winter Concert order
+saw "payment went through but we could not automatically log the order". The cause was a transient
+**503** from `/exec` plus `recordOrder()` treating any non-ok answer as final. Fixed in two places:
+`order.js` and `donation.js` post up to three times (700ms, 2s) **and read the response body**,
+because the script answers `{"ok":false,...}` with HTTP 200 when the lock is busy or the Sheet
+write throws - so those retry too, and a refusal that survives all three tries is reported as a
+failure instead of being masked by the opaque `no-cors` fallback (kept for transport trouble only,
+flagged by `err.scriptRefused`). Server side, every row and every header write goes through
+`appendRowRetrying()`: three `appendRow` goes 500ms apart. All of it verified under Node `vm`
+stubs - the real browser -> script -> Sheet round trip is still unconfirmed (open item 1).
+
+Products carry a short
 `code` in `config.js` (Red/White/Black/Grey, Combo/HappyLemonGC/KizukiGC): the page sends it as
 `product` and the full name as `productName`, so the Sheet stores codes (Product column and
 Order Summary) while the emails read the long names - `summarise(items, useLongName)` builds

@@ -30,7 +30,7 @@
 
 /* Bump this with every paste into the editor: the health check prints it, so
    you can tell which code the live /exec is actually running. */
-var SCRIPT_VERSION = "2026-12-03b";
+var SCRIPT_VERSION = "2026-12-03c";
 
 var BOARD_EMAIL = "amplifytyee@gmail.com";   // reply-to on the parent's email
 var BCC_BOARD = true;                        // blind-copy the board on the
@@ -88,7 +88,7 @@ function doPost(e) {
    the board to tick once the gift actually shows up in PayPal, the bank, or
    the employer's portal. */
 function recordDonation(d) {
-  sheet(DONATIONS_SHEET, DONATION_HEADERS).appendRow([
+  appendRowRetrying(sheet(DONATIONS_SHEET, DONATION_HEADERS), [
     new Date(),
     d.firstName || "",
     d.lastName || "",
@@ -105,6 +105,24 @@ function recordDonation(d) {
 
 /* ------------------------------- helpers ------------------------------- */
 
+/* One appendRow can fail on a momentary Sheets hiccup. Trying again in the
+   same execution is far cheaper than a round trip to the browser, so every
+   row written by this script goes through here: three goes, half a second
+   apart. The caller still sees the throw if all of them fail. */
+function appendRowRetrying(sh, row) {
+  var tries = 3;
+  for (var i = 1; i <= tries; i++) {
+    try {
+      sh.appendRow(row);
+      return;
+    } catch (err) {
+      if (i === tries) throw err;
+      console.warn("appendRow attempt " + i + " failed, retrying: " + err);
+      Utilities.sleep(500);
+    }
+  }
+}
+
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
                        .setMimeType(ContentService.MimeType.JSON);
@@ -117,7 +135,7 @@ function sheet(name, headers) {
   var sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
-    sh.appendRow(headers);
+    appendRowRetrying(sh, headers);
     sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
     sh.setFrozenRows(1);
   }
