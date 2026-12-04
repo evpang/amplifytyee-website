@@ -312,6 +312,15 @@ bundle for `env:"production"` vs `env:"sandbox"`. The response is gzipped, so us
   `document.visibilityState` can be "visible" and it still happens.
 - **`eval(code)` inside a `javascript_tool` call runs in a local scope**, so an IIFE that declares
   nothing global appears to do nothing. Use `(0,eval)(code)` to run a site script globally.
+- **The Apps Script endpoint flakes.** On 2026-12-03 a real paid order showed the parent "we could
+  not automatically log the order". The cause was not the script or the deployment: a POST to
+  `/exec` occasionally comes back **503**, and `recordOrder()` treated any non-ok response as a
+  failure with no retry (its `.catch` only fired on a *thrown* error, which a 503 is not). Probing
+  the live endpoint reproduced it - one 503, then 200 on the next three identical requests.
+  `order.js` and `donation.js` now try up to three times (700ms, 2s) before falling back to the
+  opaque `no-cors` post, so a single blip no longer worries a family. If this is ever reported
+  again, check whether the row is in the Sheet before assuming it was lost: the write may have
+  landed even when the browser could not read the response.
 - **User interrupts:** if told "stop", stop immediately and report exactly what was and wasn't
   changed. "Revert" was handled with `git revert` of the last pushed commit (non-destructive).
 

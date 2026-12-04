@@ -127,20 +127,36 @@
       return Promise.resolve(false);
     }
     var body = JSON.stringify(payload);
-    return fetch(url, {
+    var opts = {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: body
-    })
-      .then(function (r) { return r.ok; })
-      .catch(function () {
-        return fetch(url, { method: "POST", mode: "no-cors", body: body })
-          .then(function () { return true; })
-          .catch(function (e) {
-            console.error("[Amplify Tyee] Could not record the donation:", e);
-            return false;
-          });
-      });
+    };
+
+    /* Apps Script returns the odd 503. A bad status is not a thrown error, so
+       it has to be retried explicitly or one blip tells a family we lost their
+       donation. Same shape as recordOrder() in order.js. */
+    function wait(ms) { return new Promise(function (go) { setTimeout(go, ms); }); }
+
+    function attempt(n) {
+      return fetch(url, opts)
+        .then(function (r) {
+          if (r.ok) return true;
+          throw new Error("HTTP " + r.status);
+        })
+        .catch(function (err) {
+          console.warn("[Amplify Tyee] Donation post attempt " + (n + 1) + " failed:", err);
+          if (n + 1 < 3) return wait([700, 2000][n] || 2000).then(function () { return attempt(n + 1); });
+          return fetch(url, { method: "POST", mode: "no-cors", body: body })
+            .then(function () { return true; })
+            .catch(function (e) {
+              console.error("[Amplify Tyee] Could not record the donation:", e);
+              return false;
+            });
+        });
+    }
+
+    return attempt(0);
   }
 
   /* ------------------------------------------------------------- receipt */

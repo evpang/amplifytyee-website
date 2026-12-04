@@ -334,6 +334,15 @@
 
   // Fire-and-forget. Payment has already succeeded by the time this runs, so
   // a logging failure must never surface as a payment failure.
+  /* Apps Script is not perfectly reliable: it returns the odd 503, and a
+     single one used to be enough to tell a parent their paid order could not
+     be logged. A 503 is not a thrown error, so the old code's .catch never
+     ran and nothing was retried. Now a failure - thrown OR a bad status - is
+     tried again a couple of times before we give up, and only then do we fall
+     back to the opaque no-cors post. */
+  var RECORD_TRIES = 3;
+  var RECORD_BACKOFF_MS = [700, 2000];     // waits between the tries
+
   function recordOrder(payload) {
     var url = CFG.APPS_SCRIPT_URL;
     if (!url) {
@@ -344,14 +353,33 @@
     // text/plain keeps this a CORS-"simple" request, so no preflight is needed.
     var opts = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body };
 
-    return fetch(url, opts)
-      .then(function (r) { return r.ok; })
-      .catch(function () {
-        // Opaque retry: we cannot read the response, but the write still lands.
-        return fetch(url, { method: "POST", mode: "no-cors", body: body })
-          .then(function () { return true; })
-          .catch(function (e) { console.error("[Amplify Tyee] Could not record order:", e); return false; });
-      });
+    function wait(ms) {
+      return new Promise(function (go) { setTimeout(go, ms); });
+    }
+
+    function attempt(n) {
+      return fetch(url, opts)
+        .then(function (r) {
+          if (r.ok) return true;
+          throw new Error("HTTP " + r.status);
+        })
+        .catch(function (err) {
+          console.warn("[Amplify Tyee] Order post attempt " + (n + 1) + " failed:", err);
+          if (n + 1 < RECORD_TRIES) {
+            return wait(RECORD_BACKOFF_MS[n] || 2000).then(function () { return attempt(n + 1); });
+          }
+          // Last resort: we cannot read an opaque response, but the write
+          // still lands when the request itself gets through.
+          return fetch(url, { method: "POST", mode: "no-cors", body: body })
+            .then(function () { return true; })
+            .catch(function (e) {
+              console.error("[Amplify Tyee] Could not record order:", e);
+              return false;
+            });
+        });
+    }
+
+    return attempt(0);
   }
 
   /* -------------------------------------------------------------- receipt */

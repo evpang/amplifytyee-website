@@ -41,9 +41,9 @@ window.AMPLIFY_CONFIG = {
 
      LIVE MODE: the ID below is the Live one, so checkout takes real money.
      To test instead, paste the Sandbox ID below and set PAYPAL_SANDBOX to
-     true - the store then shows a "Test mode" notice. Both IDs are safe to
-     keep here: a Client ID is public by design and cannot move money on its
-     own.
+     true - the store then shows a "Test mode" notice, and nothing is pushed
+     in that state. Both IDs are safe to keep here: a Client ID is public by
+     design and cannot move money on its own.
 
        Live:    BAAHltazF3vq2h4QEZGwDIkLDOb-A5K-Lp_85FNCEJZemOhZD3VIREz5calvFV8lkoaANHZ0w9kPlIENPw
        Sandbox: BAAjr9szStrjnm7Q989se5CZjvfqvMFZ-wdVTqXZu7FD2xVYhXlPJehgegC-acJmi2vcv-BD2_MLvwv5AQ
