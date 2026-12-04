@@ -212,7 +212,7 @@ window.AMPLIFY_CONFIG = {
         { id: "combo",       code: "Combo",        name: "Concert Combo (Flower, Cookie & Card)", price: 11.00, available: true, image: "assets/img/WinterConcert/concert-combo.jpg" },
         { id: "happy-lemon", code: "HappyLemonGC", name: "Happy Lemon $25 Gift Card",             price: 25.00, available: true, image: "assets/img/WinterConcert/happy-lemon.jpg"   },
         { id: "kizuki",      code: "KizukiGC",     name: "Kizuki Ramen $25 Gift Card",            price: 25.00, available: true, image: "assets/img/WinterConcert/kizuki-ramen.jpg"  },
-        { id: "reindeer",    code: "Reindeer",     name: "Reindeer Headband",                     price:  5.00, available: true, image: "assets/img/WinterConcert/reindeer-headband.jpg" },
+        { id: "reindeer",    code: "Reindeer",     name: "Reindeer Headband",                     price:  6.00, available: true, image: "assets/img/WinterConcert/reindeer-headband.jpg" },
         { id: "hot-cocoa",   code: "HotCocoa",     name: "Hot Chocolate",                         price:  5.00, available: true, image: "assets/img/WinterConcert/hot-chocolate.jpg" }
       ],
 
