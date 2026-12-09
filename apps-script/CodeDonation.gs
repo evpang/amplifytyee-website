@@ -30,7 +30,7 @@
 
 /* Bump this with every paste into the editor: the health check prints it, so
    you can tell which code the live /exec is actually running. */
-var SCRIPT_VERSION = "2026-12-03c";
+var SCRIPT_VERSION = "2026-12-09";
 
 var BOARD_EMAIL = "amplifytyee@gmail.com";   // reply-to on the parent's email
 var BCC_BOARD = true;                        // blind-copy the board on the
@@ -161,7 +161,7 @@ function notify(d) {
              (path ? " by " + path : "") + " for " + student + ".",
            "",
            "As a token of our appreciation, please pick up the complimentary ",
-           "name tag at your child's upcoming Winter Concert(Entry/Intermediate Dec 9th, Advanced Dec 15th)",
+           "name tag at the Dec 15th Winter Concert",
            "",
            "Questions? Just reply to this email or write to " + BOARD_EMAIL + ".",
            "",

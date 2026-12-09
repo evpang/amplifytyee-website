@@ -216,6 +216,33 @@ window.AMPLIFY_CONFIG = {
         { id: "hot-cocoa",   code: "HotCocoa",     name: "Hot Chocolate",                         price:  5.00, available: true, image: "assets/img/WinterConcert/hot-chocolate.jpg" }
       ],
 
+      /* Groups whose concert has already happened. The page still sells for the
+         later concert, so the store cannot simply close: instead each rule here
+         names the answers it covers, and a student matching ALL of them gets a
+         pop-up and cannot check out. "message" is the headline (it is also the
+         red line under the question, so end it with a full stop and keep it
+         short); "detail" is the smaller line under it in the pop-up.
+
+         Every key except "message" and "detail" is the name of a radio group on
+         the page ("elective", "level"), and its value lists the answers the rule
+         covers. Delete a rule - or the whole array - to let those families order
+         again. Entry/Intermediate Band and Orchestra and Entry Choir played on
+         Dec 9; everyone else plays Dec 15. */
+      CLOSED_GROUPS: [
+        {
+          elective: ["Band", "Orchestra"],
+          level: ["Entry(6)", "Intermediate(7)"],
+          message: "Pre-order for Dec 9 concert is closed.",
+          detail: "Please email amplifytyee@gmail.com with any questions."
+        },
+        {
+          elective: ["Choir"],
+          level: ["Entry(6)"],
+          message: "Pre-order for Dec 9 concert is closed.",
+          detail: "Please email amplifytyee@gmail.com with any questions."
+        }
+      ],
+
       THANK_YOU: "Your order will be ready for pickup at the winter concert.",
 
       CLOSED_NOTE: "Orders are picked up at the winter concert."

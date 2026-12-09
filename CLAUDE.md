@@ -52,7 +52,10 @@ items* at the bottom (with the date).
   like the real thing (minus the social icons). The four copies are byte-identical on purpose -
   **when you change a menu or footer link, change it in `chrome.js` AND in all four fallbacks**,
   then confirm they still match:
-  `python -c "import io,hashlib;[print(f, hashlib.md5(io.open(f,encoding='utf-8').read()[io.open(f,encoding='utf-8').read().index('<noscript>'):].encode()).hexdigest()[:8]) for f in ['index.html','sweatshirts.html','WinterConcert.html','thank-you.html','DonationDetails.html']]"`
+  `python -c "import io,re,hashlib;[print(f, hashlib.md5([b for b in re.findall(r'<noscript>.*?</noscript>', io.open(f,encoding='utf-8').read(), re.S) if '<footer' in b][0].encode()).hexdigest()[:8]) for f in ['index.html','sweatshirts.html','WinterConcert.html','thank-you.html','DonationDetails.html']]"`
+  (hash the footer `<noscript>` block itself - an earlier version of this check hashed
+  everything from the first `<noscript>` to end of file, which never matched across pages
+  because each page's tail differs)
   (the store pages also have their own second `<noscript>` saying ordering needs JavaScript).
 - **Verify visual changes in the browser** at desktop width and at 375px (mobile) before
   reporting: no horizontal overflow, nothing wrapping badly. Measure with JS where possible,
@@ -131,6 +134,20 @@ Store behavior worth knowing:
   same mechanism as a closed ordering window. The winter concert's three items carry the flag
   explicitly so a volunteer can see what to edit. The closed notice is now store-aware (it prints
   the store's `THANK_YOU` instead of the old hoodie-only wording).
+- **A group whose concert has passed can be blocked on its own** (`CLOSED_GROUPS` in a store's
+  `config.js` block, added 2026-12-09). The winter concert sells for two dates, so the store
+  cannot simply close when the first one passes. Each rule lists the accepted answers for one or
+  more of the page's radio groups plus a `message` and optional `detail`; a student matching
+  **every** named group gets a pop-up (`<dialog id="group-closed">`, built by `setupGroupBlock()`
+  in `order.js`, styled `.notice-dialog` in store.css) and cannot check out - `validate()` fails on
+  the rule's last named group, so PayPal's `onClick` calls `actions.reject()`. The red line under
+  the question stays after the pop-up is dismissed; the pop-up itself shows once per distinct
+  blocked combination, so re-picking the same radio does not nag. Currently blocks Entry/
+  Intermediate Band and Orchestra and Entry Choir (the Dec 9 concert). Delete a rule to reopen
+  those families. The matching is generic, so any page with radio groups can use it.
+  **The dialog's CSS pins it with `position: fixed; inset: 0; margin: auto`** on purpose: the test
+  browser computes `absolute` for an open modal `<dialog>`, which anchors it to the document and
+  left it off screen on a scrolled phone.
 - **The ordering window** lives in `config.js`: `SWEATSHIRT_ORDERING_OPEN` (false closes it whatever
   the date says) and `SWEATSHIRT_ORDER_CLOSE_DATE` (`YYYY-MM-DD`, closes at the end of that day by
   the shopper's clock; `""` = no deadline). Closed means `order.js` hides the whole `<form>` and
@@ -183,6 +200,12 @@ Page conventions:
   phone. `.hero` also has a `min-width: 900px` override (`30px 0 40px`). `WinterConcert.html` used
   to carry its own padding override; it was deleted so the two ordering pages keep the same
   rhythm - put page-local padding back only if that page really must differ.
+- **The page scripts carry a version query too** (`config.js?v=2026-12-09`, and `order.js` /
+  `donation.js` / `nav.js` beside it), added 2026-12-09 for the same reason as the CSS: without
+  one, a returning visitor pairs new HTML with a cached `config.js`, which on GitHub Pages
+  (`max-age=600`) means up to ten minutes of old prices - or, worse, of a family ordering for a
+  concert `CLOSED_GROUPS` is supposed to block. **Bump it in every page that links the file**
+  whenever you edit one of them, same rule and same date format as the CSS.
 - **Stylesheet links carry a version query** (`assets/css/site.css?v=2026-11-24b`, same for
   `store.css`, on all four pages). **Bump it whenever you edit a CSS file**, in every page that
   links it; for a second edit on the same day add a letter (`...-24` -> `...-24b`), or the URL

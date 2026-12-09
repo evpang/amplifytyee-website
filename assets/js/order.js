@@ -104,6 +104,49 @@
     return (form.querySelector('input[name="' + name + '"]:checked') || {}).value || "";
   }
 
+  /* Groups whose concert has already happened (CFG.CLOSED_GROUPS). The store
+     stays open for everyone else, so this is a per-student block rather than a
+     closed shop: a rule lists the accepted answers for one or more radio groups
+     and matches only when the student's answers hit every one of them. */
+  var CLOSED_GROUPS = CFG.CLOSED_GROUPS || [];
+
+  function ruleFields(rule) {
+    return Object.keys(rule).filter(function (k) {
+      return k !== "message" && k !== "detail";
+    });
+  }
+
+  // The matching rule, or null. Unanswered groups never match, so the pop-up
+  // waits until the student has actually said both things.
+  function blockedGroup() {
+    var hit = null;
+    CLOSED_GROUPS.forEach(function (rule) {
+      if (hit) return;
+      var fields = ruleFields(rule);
+      if (!fields.length) return;
+      var all = fields.every(function (f) {
+        var want = [].concat(rule[f]);
+        return want.indexOf(choiceValue(f)) !== -1;
+      });
+      if (all) hit = rule;
+    });
+    return hit;
+  }
+
+  // Which error line the rule's message belongs under: the last group it names,
+  // which is the one the student answered most recently.
+  function blockErrorKey(rule) {
+    var fields = ruleFields(rule);
+    return fields[fields.length - 1];
+  }
+
+  /* The line currently showing a block message, or "". The message lands under
+     the rule's LAST group (the level), but the student can clear the block by
+     changing an EARLIER one (picking Choir with Intermediate selected), and the
+     change handler only hides the error for the group just touched - so without
+     this the warning stayed on screen for a combination that is allowed. */
+  var blockErrShownOn = "";
+
   /* ---------------------------------------------------------------- utils */
 
   // Money is tracked in whole cents so repeated addition never drifts.
@@ -271,6 +314,10 @@
     choiceGroups().forEach(function (g) {
       if (!choiceValue(g.name)) fail(g.name, "Please select " + (/^[aeiou]/i.test(g.label) ? "an " : "a ") + g.label.toLowerCase() + ".");
     });
+
+    var blocked = blockedGroup();
+    blockErrShownOn = blocked ? blockErrorKey(blocked) : "";
+    if (blocked) fail(blockErrShownOn, blocked.message);
 
     var email = document.getElementById("parentEmail").value.trim();
     if (!email) fail("parentEmail", "Please enter a parent email address.");
@@ -788,6 +835,52 @@
     dialog.addEventListener("close", function () { if (opener) opener.focus(); });
   }
 
+  /* The pop-up a blocked student sees. Same pattern as the size chart and the
+     enlarged picture: built once, appended to <body> (never inside <form>, or
+     its buttons would submit it), closed by x, Esc, OK or a backdrop click,
+     with focus handed back to whatever was clicked to trigger it. */
+  function setupGroupBlock() {
+    if (!CLOSED_GROUPS.length) return null;
+
+    var dialog = document.createElement("dialog");
+    dialog.id = "group-closed";
+    dialog.className = "notice-dialog";
+    dialog.setAttribute("aria-labelledby", "group-closed-title");
+    dialog.innerHTML =
+      '<button type="button" class="dialog-close" aria-label="Close">&times;</button>' +
+      '<h2 id="group-closed-title"></h2>' +
+      '<p class="notice-dialog-body"></p>' +
+      '<button type="button" class="btn btn-primary notice-dialog-ok">OK</button>';
+    document.body.appendChild(dialog);
+
+    var title = dialog.querySelector("#group-closed-title");
+    var body = dialog.querySelector(".notice-dialog-body");
+    var opener = null;
+
+    function close() {
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    }
+
+    dialog.querySelector(".dialog-close").addEventListener("click", close);
+    dialog.querySelector(".notice-dialog-ok").addEventListener("click", close);
+    // Esc: some browsers do this themselves, not all of them reliably.
+    dialog.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
+    dialog.addEventListener("close", function () { if (opener) opener.focus(); });
+
+    return function open(rule, trigger) {
+      opener = trigger || null;
+      title.textContent = rule.message;
+      body.textContent = rule.detail || "";
+      body.hidden = !rule.detail;
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    };
+  }
+
   /* ----------------------------------------------------------------- init */
 
   renderProducts();
@@ -795,11 +888,40 @@
   if (HAS_SIZES) setupSizeChart();
   setupImageZoom();
 
+  var openGroupBlock = setupGroupBlock();
+  var shownFor = "";          // the blocked combination the pop-up last showed
+
+  /* Runs after every answer. The pop-up appears once per blocked combination -
+     changing the answer and changing it back shows it again, but re-picking the
+     same radio does not nag. The red line under the question stays either way,
+     so the reason is still on screen after the pop-up is dismissed. */
+  function refreshGroupBlock(trigger) {
+    if (!CLOSED_GROUPS.length) return;
+    var rule = blockedGroup();
+    if (!rule) {
+      shownFor = "";
+      // Only our own message is cleared: a "Please select a level." from a
+      // failed checkout attempt has to survive an unrelated answer changing.
+      if (blockErrShownOn) { hideErr(blockErrShownOn); blockErrShownOn = ""; }
+      return;
+    }
+
+    var key = ruleFields(rule).map(choiceValue).join(" / ");
+    blockErrShownOn = blockErrorKey(rule);
+    showErr(blockErrShownOn, rule.message);
+    if (key !== shownFor) {
+      shownFor = key;
+      if (openGroupBlock) openGroupBlock(rule, trigger);
+    }
+  }
+
   form.addEventListener("change", function (e) {
     if (e.target.matches(".qty, .size")) recompute();
     if (e.target.type === "radio" && e.target.name) hideErr(e.target.name);
     if (e.target.matches(".size") && e.target.value) hideErr("size-" + e.target.dataset.size);
     if (getLines().length) hideErr("products");
+    // After hideErr above, so a still-blocked student keeps the message.
+    if (e.target.type === "radio") refreshGroupBlock(e.target);
   });
 
   form.addEventListener("input", function (e) {

@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/site.css?v=2026-12-01c">
-<link rel="stylesheet" href="assets/css/store.css?v=2026-12-01c">
+<link rel="stylesheet" href="assets/css/store.css?v=2026-12-09d">
 <style>
 /* The two call-outs lifted from the printed flyer, and the practical note
    under the donate button. Page-only, so the hoodie store is untouched. */
@@ -24,7 +24,9 @@
 .winter-callouts p { margin: 0; font-size: .97rem; color: var(--ink-soft); max-width: 34ch; }
 .winter-callouts strong:first-child { color: var(--ink); }
 .suggested { color: var(--red); font-weight: 800; }
-.winter-note { font-size: .95rem; margin-top: 16px; }
+/* .store-hero .lede sets margin: 0 and outranks a bare .winter-note, so the
+   top margin has to be written at that specificity or it is silently dropped. */
+.store-hero .winter-note { font-size: .95rem; margin-top: 16px; }
 
 /* Link under the donate buttons, for a family who has already given and
    wants it credited to their student. */
@@ -60,7 +62,7 @@
   .store-hero .lede { font-size: 1rem; line-height: 1.5; }
   .winter-callouts { margin-top: 12px; gap: 8px 38px; }
   .winter-callouts p { max-width: 40ch; font-size: .95rem; }
-  .winter-note { margin-top: 12px; }
+  .store-hero .winter-note { margin-top: 12px; }
   .store-hero .hero-actions { margin-top: 14px; }
 }
 </style>
@@ -88,7 +90,7 @@
     </div>
   </header>
 </noscript>
-<script src="assets/js/chrome.js?v=5" data-chrome="header"></script>
+<script src="assets/js/chrome.js?v=6" data-chrome="header"></script>
 
 <main id="main">
 
@@ -100,7 +102,7 @@
         Celebrate the joy of music this holiday season and help AMPLIFY Tyee continue to enrich
         the musical experiences of our students! All proceeds support our Band, Orchestra, Choir, 
         and Performing Arts programs. Pre-order by <strong class="deadline">Mon Dec 7</strong> for the Dec 9th concert.
-        By <strong class="deadline">Fri Dec 11</strong> for the Dec 15th concert.
+        Pre-order by <strong class="deadline">Fri Dec 11</strong> for the Dec 15th concert.
       </p>
       <div class="winter-callouts">
         <p><strong>&#128150; Make a Donation</strong><br>
@@ -115,8 +117,12 @@
         <a class="btn btn-primary" href="https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiQU1QTElGWSBUWUVFIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiYW1wbGlmeXR5ZWVAZ21haWwuY29tIn0="
            target="_blank" rel="noopener"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.559 24h-2.841a.483.483 0 0 1-.483-.483v-2.765H5.638a.667.667 0 0 1-.666-.666v-2.234a.67.67 0 0 1 .142-.412l8.139-10.382h-7.25a.667.667 0 0 1-.667-.667V3.914c0-.367.299-.666.666-.666h4.23V.483c0-.266.217-.483.483-.483h2.841c.266 0 .483.217.483.483v2.765h4.323c.367 0 .666.299.666.666v2.137a.67.67 0 0 1-.141.41l-8.19 10.481h7.665c.367 0 .666.299.666.666v2.477a.667.667 0 0 1-.666.667h-4.32v2.765a.483.483 0 0 1-.483.483Z"/></svg>Donate with Zelle</a>
       </div>
+      <!-- Hidden 2026-12-09. Uncomment to show the Record Donation link again;
+           its .record-donation styles are still in the <style> block above. -->
+      <!--
       <p class="record-donation"><a href="DonationDetails.html" target="_blank" rel="noopener"
          aria-label="Record Donation (opens in a new tab)">Record Donation</a></p>
+      -->
       <p class="lede winter-note">
         Orders below are picked up at the concert. All sales are final; no refunds or exchanges. 
       </p>
@@ -235,7 +241,7 @@
 
 </main>
 
-<script src="assets/js/chrome.js?v=5" data-chrome="footer"></script>
+<script src="assets/js/chrome.js?v=6" data-chrome="footer"></script>
 <noscript>
   <!-- Fallback footer; keep in step with FOOTER_PAGES in assets/js/chrome.js. -->
   <footer class="site-footer">
@@ -245,7 +251,6 @@
         <a href="WinterConcert.html">Winter Concert</a> &middot;
         <a href="sweatshirts.html">Buy a Music Hoodie</a> &middot;
         <a href="./#donate">Donate</a> &middot;
-        <a href="DonationDetails.html">Tell Us About Your Donation</a> &middot;
         <a href="mailto:amplifytyee@gmail.com">amplifytyee@gmail.com</a><br>
         &copy; Amplify Tyee &middot; A nonprofit booster club supporting the Tyee Middle School music department.
       </div>
@@ -253,7 +258,7 @@
   </footer>
 </noscript>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/order.js"></script>
+<script src="assets/js/config.js?v=2026-12-09d"></script>
+<script src="assets/js/order.js?v=2026-12-09d"></script>
 </body>
 </html>
