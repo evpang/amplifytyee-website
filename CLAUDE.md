@@ -138,16 +138,20 @@ Store behavior worth knowing:
   `config.js` block, added 2026-12-09). The winter concert sells for two dates, so the store
   cannot simply close when the first one passes. Each rule lists the accepted answers for one or
   more of the page's radio groups plus a `message` and optional `detail`; a student matching
-  **every** named group gets a pop-up (`<dialog id="group-closed">`, built by `setupGroupBlock()`
-  in `order.js`, styled `.notice-dialog` in store.css) and cannot check out - `validate()` fails on
-  the rule's last named group, so PayPal's `onClick` calls `actions.reject()`. The red line under
-  the question stays after the pop-up is dismissed; the pop-up itself shows once per distinct
-  blocked combination, so re-picking the same radio does not nag. Currently blocks Entry/
-  Intermediate Band and Orchestra and Entry Choir (the Dec 9 concert). Delete a rule to reopen
-  those families. The matching is generic, so any page with radio groups can use it.
-  **The dialog's CSS pins it with `position: fixed; inset: 0; margin: auto`** on purpose: the test
-  browser computes `absolute` for an open modal `<dialog>`, which anchors it to the document and
-  left it off screen on a scrolled phone.
+  **every** named group hits a **hard stop**: `showGroupBlock()` in `order.js` hides the panels
+  holding `#products` and `#pay-area` (found with `closest(".panel")`, so no page markup is
+  needed) and puts one red `.notice.group-block` where they were - no items, no total, no PayPal
+  buttons, nothing to submit. The red line under the question stays as well, and `validate()`
+  still fails on the rule's last named group, so a checkout attempt is refused even if a button
+  were somehow reachable. Changing to an allowed combination restores the panels. It runs on
+  every radio change and once at startup, in case a browser restored an earlier pick. Currently
+  blocks Entry/Intermediate Band and Orchestra and Entry Choir (the Dec 9 concert). Delete a rule
+  to reopen those families. The matching is generic, so any page with radio groups can use it.
+  **This replaced a pop-up on 2026-12-09** (`<dialog id="group-closed">` + `.notice-dialog`, both
+  deleted): families dismissed it and carried on, which is why the block is now structural rather
+  than a message. If a modal ever comes back, note what the old one needed -
+  `position: fixed; inset: 0; margin: auto` spelled out, because the test browser computes
+  `absolute` for an open modal `<dialog>` and left it off screen on a scrolled phone.
 - **The ordering window** lives in `config.js`: `SWEATSHIRT_ORDERING_OPEN` (false closes it whatever
   the date says) and `SWEATSHIRT_ORDER_CLOSE_DATE` (`YYYY-MM-DD`, closes at the end of that day by
   the shopper's clock; `""` = no deadline). Closed means `order.js` hides the whole `<form>` and

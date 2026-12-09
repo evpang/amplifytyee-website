@@ -835,50 +835,54 @@
     dialog.addEventListener("close", function () { if (opener) opener.focus(); });
   }
 
-  /* The pop-up a blocked student sees. Same pattern as the size chart and the
-     enlarged picture: built once, appended to <body> (never inside <form>, or
-     its buttons would submit it), closed by x, Esc, OK or a backdrop click,
-     with focus handed back to whatever was clicked to trigger it. */
-  function setupGroupBlock() {
-    if (!CLOSED_GROUPS.length) return null;
+  /* The hard stop a blocked student hits. A dismissable pop-up came first and
+     families clicked straight past it, so the block is now structural: the
+     message takes the place of the items and payment panels, and with those
+     panels off the page there is nothing left to pick, total or pay. The
+     inline red line under the question stays too, and validate() still fails,
+     so a stale PayPal button could not get through either. */
+  var blockNote = null;
 
-    var dialog = document.createElement("dialog");
-    dialog.id = "group-closed";
-    dialog.className = "notice-dialog";
-    dialog.setAttribute("aria-labelledby", "group-closed-title");
-    dialog.innerHTML =
-      '<button type="button" class="dialog-close" aria-label="Close">&times;</button>' +
-      '<h2 id="group-closed-title"></h2>' +
-      '<p class="notice-dialog-body"></p>' +
-      '<button type="button" class="btn btn-primary notice-dialog-ok">OK</button>';
-    document.body.appendChild(dialog);
-
-    var title = dialog.querySelector("#group-closed-title");
-    var body = dialog.querySelector(".notice-dialog-body");
-    var opener = null;
-
-    function close() {
-      if (typeof dialog.close === "function") dialog.close();
-      else dialog.removeAttribute("open");
-    }
-
-    dialog.querySelector(".dialog-close").addEventListener("click", close);
-    dialog.querySelector(".notice-dialog-ok").addEventListener("click", close);
-    // Esc: some browsers do this themselves, not all of them reliably.
-    dialog.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
+  // The panels a block takes away: everything that leads to a payment. Found
+  // from the elements order.js already owns, so a page needs no extra markup.
+  function blockedPanels() {
+    var out = [];
+    [productsEl, payArea].forEach(function (el) {
+      var panel = el && el.closest ? el.closest(".panel") : null;
+      if (panel && out.indexOf(panel) === -1) out.push(panel);
     });
-    dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
-    dialog.addEventListener("close", function () { if (opener) opener.focus(); });
+    return out;
+  }
 
-    return function open(rule, trigger) {
-      opener = trigger || null;
-      title.textContent = rule.message;
-      body.textContent = rule.detail || "";
-      body.hidden = !rule.detail;
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
-    };
+  // Make the contact address in a rule's detail line tappable.
+  function withMailto(text) {
+    var out = esc(text);
+    var mail = (CFG.CONTACT_EMAIL || "").trim();
+    if (mail) {
+      out = out.split(esc(mail)).join('<a href="mailto:' + esc(mail) + '">' + esc(mail) + "</a>");
+    }
+    return out;
+  }
+
+  function showGroupBlock(rule) {
+    var panels = blockedPanels();
+    if (!blockNote) {
+      blockNote = document.createElement("div");
+      blockNote.className = "notice group-block";
+      blockNote.setAttribute("role", "alert");
+      if (panels.length) form.insertBefore(blockNote, panels[0]);
+      else form.appendChild(blockNote);
+    }
+    blockNote.innerHTML =
+      "<strong>" + esc(rule.message) + "</strong>" +
+      (rule.detail ? withMailto(rule.detail) : "");
+    blockNote.hidden = false;
+    panels.forEach(function (panel) { panel.hidden = true; });
+  }
+
+  function hideGroupBlock() {
+    if (blockNote) blockNote.hidden = true;
+    blockedPanels().forEach(function (panel) { panel.hidden = false; });
   }
 
   /* ----------------------------------------------------------------- init */
@@ -888,31 +892,23 @@
   if (HAS_SIZES) setupSizeChart();
   setupImageZoom();
 
-  var openGroupBlock = setupGroupBlock();
-  var shownFor = "";          // the blocked combination the pop-up last showed
-
-  /* Runs after every answer. The pop-up appears once per blocked combination -
-     changing the answer and changing it back shows it again, but re-picking the
-     same radio does not nag. The red line under the question stays either way,
-     so the reason is still on screen after the pop-up is dismissed. */
-  function refreshGroupBlock(trigger) {
+  /* Runs after every answer, and once at startup in case a browser restored
+     an earlier pick. Nothing here is "shown once": the block is either on or
+     off, so a family cannot click past it and carry on. */
+  function refreshGroupBlock() {
     if (!CLOSED_GROUPS.length) return;
     var rule = blockedGroup();
     if (!rule) {
-      shownFor = "";
       // Only our own message is cleared: a "Please select a level." from a
       // failed checkout attempt has to survive an unrelated answer changing.
       if (blockErrShownOn) { hideErr(blockErrShownOn); blockErrShownOn = ""; }
+      hideGroupBlock();
       return;
     }
 
-    var key = ruleFields(rule).map(choiceValue).join(" / ");
     blockErrShownOn = blockErrorKey(rule);
     showErr(blockErrShownOn, rule.message);
-    if (key !== shownFor) {
-      shownFor = key;
-      if (openGroupBlock) openGroupBlock(rule, trigger);
-    }
+    showGroupBlock(rule);
   }
 
   form.addEventListener("change", function (e) {
@@ -921,7 +917,7 @@
     if (e.target.matches(".size") && e.target.value) hideErr("size-" + e.target.dataset.size);
     if (getLines().length) hideErr("products");
     // After hideErr above, so a still-blocked student keeps the message.
-    if (e.target.type === "radio") refreshGroupBlock(e.target);
+    if (e.target.type === "radio") refreshGroupBlock();
   });
 
   form.addEventListener("input", function (e) {
@@ -932,6 +928,7 @@
   form.addEventListener("submit", function (e) { e.preventDefault(); validate(true); });
 
   showDeadline();
+  refreshGroupBlock();        // a browser-restored pick must be blocked too
 
   var closed = closedBecause();
   if (closed) {
