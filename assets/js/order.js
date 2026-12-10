@@ -194,6 +194,9 @@
           '<div class="product-body">' +
             '<h3 class="product-name">' + esc(p.name) + "</h3>" +
             '<p class="product-price">' + money(toCents(p.price)) + "</p>" +
+            // Optional small print under the price, e.g. the eWallet's "choose
+            // multiple quantities for higher dollar amounts".
+            (p.note ? '<p class="product-note">' + esc(p.note) + "</p>" : "") +
             '<div class="product-controls">' +
               // Quantity goes on one line with its label only where it is the whole
               // control row. On a store with sizes it sits beside the Size block,

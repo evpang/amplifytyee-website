@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Concert Photos — Amplify Tyee</title>
+<meta name="description" content="Photos from the Tyee Middle School Winter Concert on December 9, 2026.">
+<!-- Unlisted page: no link from the menus and no indexing. Share the URL directly. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#b3202e">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css?v=2026-12-01c">
+<style>
+/* Page-only styles. Everything else comes from site.css.
+
+   The point of this page is the pictures, so the chrome is kept to a minimum:
+   a short intro, then a wide photo grid with a 6px gutter between pictures and
+   a modest margin down each side of the page. */
+
+/* The margin down each side of the photo grid. */
+body { --edge: clamp(16px, 2.6vw, 48px); }
+
+/* Intro ------------------------------------------------------------------ */
+.photos-intro { padding: 22px 0 16px; background: var(--bg-alt); border-bottom: 1px solid var(--line); }
+/* The intro keeps the shared .wrap - centred, 1080px, 20px inset - so the
+   heading starts where the text does on every other page. Only the photo grid
+   below runs wider than that. */
+/* Capped at 1000px so the lede reads as a column rather than one long line. */
+.photos-intro h1 { margin: 0 0 8px; max-width: 1000px; }
+.photos-intro p { margin: 0; max-width: 1000px; color: var(--ink-soft); font-size: 1.06rem; line-height: 1.6; }
+.photos-intro a { font-weight: 650; }
+
+/* Gallery ---------------------------------------------------------------- */
+/* Wider than the site's .wrap on purpose: the photos get the whole window
+   apart from the side margin. Masonry by CSS columns - every column is the
+   same width, so pictures of different heights still stack with no gaps. */
+.gallery { padding: 10px var(--edge) 4px; }
+.gallery-grid { column-count: 3; column-gap: 6px; }
+@media (max-width: 1100px) { .gallery-grid { column-count: 2; } }
+@media (max-width: 620px)  { .gallery-grid { column-count: 1; } }
+@media (min-width: 1700px) { .gallery-grid { column-count: 4; } }
+
+.photo {
+  position: relative; margin: 0 0 6px; break-inside: avoid; page-break-inside: avoid;
+  border-radius: 6px; overflow: hidden; background: var(--bg-alt);
+}
+/* The picture itself is a button: tapping it opens the big version. */
+.photo-open {
+  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in;
+}
+.photo-open img { display: block; width: 100%; height: auto; }
+.photo-open:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+
+/* Download, top right of each photo. Always visible on touch screens (there is
+   no hover there); on a mouse it fades up when the photo is hovered. */
+.photo-dl {
+  position: absolute; top: 7px; right: 7px; z-index: 2;
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 8px; background: rgba(17, 17, 24, .55); color: #fff;
+  backdrop-filter: blur(2px); text-decoration: none;
+  transition: background .15s ease, opacity .15s ease, transform .15s ease;
+}
+.photo-dl svg { width: 18px; height: 18px; display: block; }
+.photo-dl:hover, .photo-dl:focus-visible { background: var(--red); color: #fff; transform: scale(1.06); }
+.photo-dl:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .photo-dl { opacity: 0; }
+  .photo:hover .photo-dl, .photo-dl:focus-visible { opacity: 1; }
+}
+
+/* Lightbox --------------------------------------------------------------- */
+/* position/inset/margin spelled out rather than left to the browser: not every
+   engine gives an open modal <dialog> position: fixed (see CLAUDE.md). */
+#photo-view {
+  position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content;
+  max-width: 100vw; max-height: 100vh;
+  border: 0; padding: 0; background: none; overflow: visible;
+}
+#photo-view::backdrop { background: rgba(10, 10, 14, .9); }
+#photo-view img { display: block; max-width: 100vw; max-height: 100vh; width: auto; height: auto; }
+.pv-btn {
+  position: absolute; display: grid; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: rgba(17, 17, 24, .6); color: #fff; font-size: 1.5rem; line-height: 1;
+  cursor: pointer; transition: background .15s ease;
+}
+.pv-btn:hover, .pv-btn:focus-visible { background: var(--red); }
+.pv-close { top: 10px; right: 10px; }
+.pv-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+.pv-next { right: 10px; top: 50%; transform: translateY(-50%); }
+.pv-dl {
+  position: absolute; top: 10px; right: 62px; width: auto; height: 44px;
+  padding: 0 14px; border-radius: 22px; gap: 8px; grid-auto-flow: column;
+  font-size: .92rem; font-weight: 650; text-decoration: none;
+}
+.pv-dl svg { width: 17px; height: 17px; }
+@media (max-width: 620px) { .pv-dl span { display: none; } .pv-dl { padding: 0; width: 44px; border-radius: 50%; } }
+</style>
+</head>
+<body>
+
+<noscript>
+  <!-- Fallback when JavaScript is off, so the site is still navigable. The real
+       menu is rendered by assets/js/chrome.js; keep these links in step with
+       NAV_LINKS there. Identical on every page. -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">
+        <img class="brand-logo" src="assets/img/logo.png" alt="" width="52" height="52">
+        <span><span class="brand-name">Amplify Tyee</span><span class="brand-sub">Music Booster Club</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="./">Home</a>
+        <a href="WinterConcert.html">Winter Concert</a>
+        <a href="./#donate">Donate</a>
+        <a href="sweatshirts.html">Buy a Hoodie</a>
+        <a href="./#connect">Connect</a>
+      </nav>
+    </div>
+  </header>
+</noscript>
+<script src="assets/js/chrome.js?v=6" data-chrome="header"></script>
+
+<main id="main">
+
+  <!-- Intro -------------------------------------------------------------- -->
+  <section class="photos-intro">
+    <div class="wrap">
+      <h1>Winter Concert Photos</h1>
+      <p>
+        Our first Winter Concert was a great success. Thank you to our students for their
+        wonderful performances and to all families for supporting our music fundraiser.
+        All performance videos are available on our
+        <a href="https://youtube.com/@amplifytyee?si=cYaU2f7Mdz_k4-b5" target="_blank" rel="noopener"
+           aria-label="Amplify Tyee YouTube channel (opens in a new tab)">Amplify Youtube channel</a>.
+        Enjoy and subscribe!
+      </p>
+    </div>
+  </section>
+
+  <!-- Photos --------------------------------------------------------------
+       The pictures are NOT in this repo. They live in the club's Google Drive
+       (amplifytyee@gmail.com), each one shared as "anyone with the link", and
+       the page loads them straight from Google. Nothing here to commit, and
+       turning off a photo's sharing in Drive takes it off this page.
+
+       Each <figure> uses one file id in three places:
+         grid picture   https://lh3.googleusercontent.com/d/<ID>=w900
+         large version  https://lh3.googleusercontent.com/d/<ID>=w1920   (data-full)
+         download       https://drive.google.com/uc?export=download&amp;id=<ID>
+       Google resizes on demand, so =w900 / =w1920 are the only knobs.
+
+       TO ADD A PHOTO: upload it to that Drive folder, set it to "anyone with
+       the link", copy the id out of its share link
+       (drive.google.com/file/d/<ID>/view), then copy a <figure> below and
+       change the id in all three places, the alt text and the height.
+       -------------------------------------------------------------------- -->
+  <section class="gallery" aria-label="Photos from the Winter Concert">
+    <div class="gallery-grid" id="gallery">
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1eqoqtlFmvxzeLQbjRVXQtSAZ-Rbmeb2d=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1eqoqtlFmvxzeLQbjRVXQtSAZ-Rbmeb2d">
+          <img src="https://lh3.googleusercontent.com/d/1eqoqtlFmvxzeLQbjRVXQtSAZ-Rbmeb2d=w900"
+               width="900" height="699" referrerpolicy="no-referrer"
+               alt="Winter Concert #1 collage, Tyee Middle School, 12.9.2026: band, orchestra and choir on stage">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1eqoqtlFmvxzeLQbjRVXQtSAZ-Rbmeb2d"
+           title="Download this photo" aria-label="Download photo 1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1vGPnLYouBZMW7ddNPLILv212o4TVn1i1=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1vGPnLYouBZMW7ddNPLILv212o4TVn1i1">
+          <img src="https://lh3.googleusercontent.com/d/1vGPnLYouBZMW7ddNPLILv212o4TVn1i1=w900"
+               width="900" height="600" referrerpolicy="no-referrer"
+               alt="The band playing to a packed gym, saxophones and percussion in front">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1vGPnLYouBZMW7ddNPLILv212o4TVn1i1"
+           title="Download this photo" aria-label="Download photo 2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1TfyXHj7Gkn5VZgSA8xr7ITrgadFZ3XYe=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1TfyXHj7Gkn5VZgSA8xr7ITrgadFZ3XYe">
+          <img src="https://lh3.googleusercontent.com/d/1TfyXHj7Gkn5VZgSA8xr7ITrgadFZ3XYe=w900"
+               width="900" height="600" loading="lazy" referrerpolicy="no-referrer"
+               alt="Band students in red shirts playing flutes and brass while their conductor leads">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1TfyXHj7Gkn5VZgSA8xr7ITrgadFZ3XYe"
+           title="Download this photo" aria-label="Download photo 3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1-xaAGbG8klXe51TBZgIUTm39TVCc6x77=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1-xaAGbG8klXe51TBZgIUTm39TVCc6x77">
+          <img src="https://lh3.googleusercontent.com/d/1-xaAGbG8klXe51TBZgIUTm39TVCc6x77=w900"
+               width="900" height="600" loading="lazy" referrerpolicy="no-referrer"
+               alt="The flute section mid-piece, with percussion and timpani behind them">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1-xaAGbG8klXe51TBZgIUTm39TVCc6x77"
+           title="Download this photo" aria-label="Download photo 4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1cGffaOJ7w4CWmELxsXFOtRTepOynfrjK=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1cGffaOJ7w4CWmELxsXFOtRTepOynfrjK">
+          <img src="https://lh3.googleusercontent.com/d/1cGffaOJ7w4CWmELxsXFOtRTepOynfrjK=w900"
+               width="900" height="600" loading="lazy" referrerpolicy="no-referrer"
+               alt="The choir singing from the risers with the orchestra seated in front">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1cGffaOJ7w4CWmELxsXFOtRTepOynfrjK"
+           title="Download this photo" aria-label="Download photo 5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1W4inTAXbbpr1uywkNCP1VHtXl5q2FVFf=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1W4inTAXbbpr1uywkNCP1VHtXl5q2FVFf">
+          <img src="https://lh3.googleusercontent.com/d/1W4inTAXbbpr1uywkNCP1VHtXl5q2FVFf=w900"
+               width="900" height="600" loading="lazy" referrerpolicy="no-referrer"
+               alt="The orchestra standing to take a bow, violins and cellos across the gym floor">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1W4inTAXbbpr1uywkNCP1VHtXl5q2FVFf"
+           title="Download this photo" aria-label="Download photo 6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1PK-w0IEnW6QyT_h_9J8eUQw1AoQpRmcv=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1PK-w0IEnW6QyT_h_9J8eUQw1AoQpRmcv">
+          <img src="https://lh3.googleusercontent.com/d/1PK-w0IEnW6QyT_h_9J8eUQw1AoQpRmcv=w900"
+               width="900" height="600" loading="lazy" referrerpolicy="no-referrer"
+               alt="A wide view of the orchestra playing while families watch from the stands">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1PK-w0IEnW6QyT_h_9J8eUQw1AoQpRmcv"
+           title="Download this photo" aria-label="Download photo 7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1v08STRdWDTJojeY47C0OLIBJwKDxKN8v=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1v08STRdWDTJojeY47C0OLIBJwKDxKN8v">
+          <img src="https://lh3.googleusercontent.com/d/1v08STRdWDTJojeY47C0OLIBJwKDxKN8v=w900"
+               width="900" height="600" loading="lazy" referrerpolicy="no-referrer"
+               alt="The choir on the risers with their director conducting from the floor">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1v08STRdWDTJojeY47C0OLIBJwKDxKN8v"
+           title="Download this photo" aria-label="Download photo 8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+      <figure class="photo">
+        <button type="button" class="photo-open"
+                data-full="https://lh3.googleusercontent.com/d/1IlwWk7me_FNs_aVgx1kXo0LUKojM0gXP=w1920"
+                data-download="https://drive.google.com/uc?export=download&amp;id=1IlwWk7me_FNs_aVgx1kXo0LUKojM0gXP">
+          <img src="https://lh3.googleusercontent.com/d/1IlwWk7me_FNs_aVgx1kXo0LUKojM0gXP=w900"
+               width="900" height="600" loading="lazy" referrerpolicy="no-referrer"
+               alt="Choir and orchestra performing together at the end of the concert">
+        </button>
+        <a class="photo-dl" href="https://drive.google.com/uc?export=download&amp;id=1IlwWk7me_FNs_aVgx1kXo0LUKojM0gXP"
+           title="Download this photo" aria-label="Download photo 9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+           focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></a>
+      </figure>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="assets/js/chrome.js?v=6" data-chrome="footer"></script>
+<noscript>
+  <!-- Fallback footer; keep in step with FOOTER_PAGES in assets/js/chrome.js. -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-bottom">
+        <a href="./">Home</a> &middot;
+        <a href="WinterConcert.html">Winter Concert</a> &middot;
+        <a href="sweatshirts.html">Buy a Music Hoodie</a> &middot;
+        <a href="./#donate">Donate</a> &middot;
+        <a href="mailto:amplifytyee@gmail.com">amplifytyee@gmail.com</a><br>
+        &copy; Amplify Tyee &middot; A nonprofit booster club supporting the Tyee Middle School music department.
+      </div>
+    </div>
+  </footer>
+</noscript>
+
+<script>
+/* The lightbox: one <dialog> built here and appended to <body>, the same
+   pattern as the size chart and the product zoom in order.js. Closes on x, Esc
+   (handled explicitly - the embedded test browser does not always do it), or a
+   click on the backdrop; arrow keys and the side buttons move between photos,
+   and focus goes back to the thumbnail that opened it. */
+(function () {
+  "use strict";
+
+  var openers = [].slice.call(document.querySelectorAll(".photo-open"));
+  if (!openers.length) return;
+
+  var DL_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>';
+
+  var dialog = document.createElement("dialog");
+  dialog.id = "photo-view";
+  dialog.innerHTML =
+    '<img alt="">' +
+    '<a class="pv-btn pv-dl"><span>Download</span>' + DL_SVG + "</a>" +
+    '<button type="button" class="pv-btn pv-close" aria-label="Close">&times;</button>' +
+    '<button type="button" class="pv-btn pv-prev" aria-label="Previous photo">&#8249;</button>' +
+    '<button type="button" class="pv-btn pv-next" aria-label="Next photo">&#8250;</button>';
+  document.body.appendChild(dialog);
+
+  var img = dialog.querySelector("img");
+  var dl = dialog.querySelector(".pv-dl");
+  var at = 0;
+  var opener = null;
+
+  function show(i) {
+    at = (i + openers.length) % openers.length;
+    var btn = openers[at];
+    var thumb = btn.querySelector("img");
+    img.src = btn.getAttribute("data-full");
+    img.alt = thumb ? thumb.alt : "";
+    // Drive's download endpoint, not the picture itself: a cross-origin link
+    // ignores the download attribute, but that URL answers with
+    // Content-Disposition: attachment, so the file really does save.
+    dl.href = btn.getAttribute("data-download");
+    dl.setAttribute("aria-label", "Download this photo");
+  }
+
+  function close() {
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  openers.forEach(function (btn, i) {
+    btn.addEventListener("click", function () {
+      opener = btn;
+      show(i);
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    });
+  });
+
+  dialog.querySelector(".pv-close").addEventListener("click", close);
+  dialog.querySelector(".pv-prev").addEventListener("click", function () { show(at - 1); });
+  dialog.querySelector(".pv-next").addEventListener("click", function () { show(at + 1); });
+
+  // A click that lands on the dialog itself is a click on the dark backdrop.
+  dialog.addEventListener("click", function (e) {
+    if (e.target === dialog || e.target === img) close();
+  });
+
+  dialog.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); show(at - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); show(at + 1); }
+  });
+
+  dialog.addEventListener("close", function () { if (opener) opener.focus(); });
+})();
+</script>
+
+</body>
+</html>

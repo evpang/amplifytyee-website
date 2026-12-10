@@ -213,7 +213,11 @@ window.AMPLIFY_CONFIG = {
         { id: "happy-lemon", code: "HappyLemonGC", name: "Happy Lemon $25 Gift Card",             price: 25.00, available: true, image: "assets/img/WinterConcert/happy-lemon.jpg"   },
         { id: "kizuki",      code: "KizukiGC",     name: "Kizuki Ramen $25 Gift Card",            price: 25.00, available: true, image: "assets/img/WinterConcert/kizuki-ramen.jpg"  },
         { id: "reindeer",    code: "Reindeer",     name: "Reindeer Headband",                     price:  7.00, available: true, image: "assets/img/WinterConcert/reindeer-headband.jpg" },
-        { id: "hot-cocoa",   code: "HotCocoa",     name: "Hot Chocolate",                         price:  5.00, available: true, image: "assets/img/WinterConcert/hot-chocolate.jpg" }
+        { id: "hot-cocoa",   code: "HotCocoa",     name: "Hot Chocolate",                         price:  5.00, available: true, image: "assets/img/WinterConcert/hot-chocolate.jpg" },
+        /* `note` is optional small print under the price - here, how a family
+           loads more than $10. */
+        { id: "ewallet",     code: "eWallet",      name: "Concert eWallet",                       price: 10.00, available: true, image: "assets/img/WinterConcert/ewallet.jpg",
+          note: "Pre-loaded funds for concessions. Choose multiple quantities for higher dollar amounts" }
       ],
 
       /* Groups whose concert has already happened. The page still sells for the
