@@ -137,21 +137,28 @@ Store behavior worth knowing:
 - **A group whose concert has passed can be blocked on its own** (`CLOSED_GROUPS` in a store's
   `config.js` block, added 2026-12-09). The winter concert sells for two dates, so the store
   cannot simply close when the first one passes. Each rule lists the accepted answers for one or
-  more of the page's radio groups plus a `message` and optional `detail`; a student matching
-  **every** named group hits a **hard stop**: `showGroupBlock()` in `order.js` hides the panels
-  holding `#products` and `#pay-area` (found with `closest(".panel")`, so no page markup is
-  needed) and puts one red `.notice.group-block` where they were - no items, no total, no PayPal
-  buttons, nothing to submit. The red line under the question stays as well, and `validate()`
-  still fails on the rule's last named group, so a checkout attempt is refused even if a button
-  were somehow reachable. Changing to an allowed combination restores the panels. It runs on
-  every radio change and once at startup, in case a browser restored an earlier pick. Currently
-  blocks Entry/Intermediate Band and Orchestra and Entry Choir (the Dec 9 concert). Delete a rule
-  to reopen those families. The matching is generic, so any page with radio groups can use it.
-  **This replaced a pop-up on 2026-12-09** (`<dialog id="group-closed">` + `.notice-dialog`, both
-  deleted): families dismissed it and carried on, which is why the block is now structural rather
-  than a message. If a modal ever comes back, note what the old one needed -
-  `position: fixed; inset: 0; margin: auto` spelled out, because the test browser computes
-  `absolute` for an open modal `<dialog>` and left it off screen on a scrolled phone.
+  more of the page's radio groups, a `message`, an optional `detail`, and **`mode`, which decides
+  how hard it bites** (per rule, so two rules in one store can differ):
+  - `mode: "warn"` - a pop-up (`<dialog id="group-closed">`, built by `setupGroupBlock()`, styled
+    `.notice-dialog`) plus a red line under the question, but the family **can still order**. The
+    pop-up shows once per distinct blocked combination, so re-picking the same radio does not nag;
+    the red line stays after it is dismissed.
+  - `mode: "stop"` - the hard stop: `showGroupBlock()` hides the panels holding `#products` and
+    `#pay-area` (found with `closest(".panel")`, so no page markup is needed) and puts one red
+    `.notice.group-block` where they were - no items, no total, no PayPal, nothing to submit - and
+    `validate()` fails on the rule's last named group, so checkout is refused as well.
+  - **A rule with no `mode` stops**, which is the safe way round for a rule someone adds in a
+    hurry. `ruleStops()` is the one place that decides; `RULE_KEYS` keeps `mode` out of the
+    answers `ruleFields()` matches on.
+  Either way the check runs on every radio change and once at startup (quietly - no pop-up on
+  load) in case a browser restored an earlier pick, and changing to an allowed combination clears
+  everything. Currently both rules (Entry/Intermediate Band and Orchestra, Entry Choir - the Dec 9
+  concert) are `"warn"`: the hard stop was tried on 2026-12-09 and the maintainer chose to let
+  those families order after being warned. Delete a rule to drop the warning entirely. The
+  matching is generic, so any page with radio groups can use it.
+  **The pop-up's CSS pins it with `position: fixed; inset: 0; margin: auto`** on purpose: the test
+  browser computes `absolute` for an open modal `<dialog>`, which anchors it to the document and
+  left it off screen on a scrolled phone.
 - **The ordering window** lives in `config.js`: `SWEATSHIRT_ORDERING_OPEN` (false closes it whatever
   the date says) and `SWEATSHIRT_ORDER_CLOSE_DATE` (`YYYY-MM-DD`, closes at the end of that day by
   the shopper's clock; `""` = no deadline). Closed means `order.js` hides the whole `<form>` and

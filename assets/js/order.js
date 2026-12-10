@@ -110,10 +110,21 @@
      and matches only when the student's answers hit every one of them. */
   var CLOSED_GROUPS = CFG.CLOSED_GROUPS || [];
 
+  var RULE_KEYS = ["message", "detail", "mode"];
+
   function ruleFields(rule) {
     return Object.keys(rule).filter(function (k) {
-      return k !== "message" && k !== "detail";
+      return RULE_KEYS.indexOf(k) === -1;
     });
+  }
+
+  /* How hard a rule bites, from its `mode` (config.js):
+       "warn"  - a pop-up and a red line, but the family can still order.
+       "stop"  - the hard stop: items and payment taken off the page, and
+                 checkout refused. Anything other than "warn" means "stop",
+                 so a rule written without a mode errs on the safe side. */
+  function ruleStops(rule) {
+    return String(rule.mode || "stop").toLowerCase() !== "warn";
   }
 
   // The matching rule, or null. Unanswered groups never match, so the pop-up
@@ -315,9 +326,13 @@
       if (!choiceValue(g.name)) fail(g.name, "Please select " + (/^[aeiou]/i.test(g.label) ? "an " : "a ") + g.label.toLowerCase() + ".");
     });
 
+    /* A "stop" rule fails the form, so PayPal's onClick rejects. A "warn"
+       rule only puts its line back on screen - clearErrors() above has just
+       wiped it - and lets the order through. */
     var blocked = blockedGroup();
     blockErrShownOn = blocked ? blockErrorKey(blocked) : "";
-    if (blocked) fail(blockErrShownOn, blocked.message);
+    if (blocked && ruleStops(blocked)) fail(blockErrShownOn, blocked.message);
+    else if (blocked) showErr(blockErrShownOn, blocked.message);
 
     var email = document.getElementById("parentEmail").value.trim();
     if (!email) fail("parentEmail", "Please enter a parent email address.");
@@ -885,6 +900,52 @@
     blockedPanels().forEach(function (panel) { panel.hidden = false; });
   }
 
+  /* The pop-up a blocked student sees. Same pattern as the size chart and the
+     enlarged picture: built once, appended to <body> (never inside <form>, or
+     its buttons would submit it), closed by x, Esc, OK or a backdrop click,
+     with focus handed back to whatever was clicked to trigger it. */
+  function setupGroupBlock() {
+    if (!CLOSED_GROUPS.length) return null;
+
+    var dialog = document.createElement("dialog");
+    dialog.id = "group-closed";
+    dialog.className = "notice-dialog";
+    dialog.setAttribute("aria-labelledby", "group-closed-title");
+    dialog.innerHTML =
+      '<button type="button" class="dialog-close" aria-label="Close">&times;</button>' +
+      '<h2 id="group-closed-title"></h2>' +
+      '<p class="notice-dialog-body"></p>' +
+      '<button type="button" class="btn btn-primary notice-dialog-ok">OK</button>';
+    document.body.appendChild(dialog);
+
+    var title = dialog.querySelector("#group-closed-title");
+    var body = dialog.querySelector(".notice-dialog-body");
+    var opener = null;
+
+    function close() {
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    }
+
+    dialog.querySelector(".dialog-close").addEventListener("click", close);
+    dialog.querySelector(".notice-dialog-ok").addEventListener("click", close);
+    // Esc: some browsers do this themselves, not all of them reliably.
+    dialog.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
+    dialog.addEventListener("close", function () { if (opener) opener.focus(); });
+
+    return function open(rule, trigger) {
+      opener = trigger || null;
+      title.textContent = rule.message;
+      body.textContent = rule.detail || "";
+      body.hidden = !rule.detail;
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    };
+  }
+
   /* ----------------------------------------------------------------- init */
 
   renderProducts();
@@ -892,13 +953,18 @@
   if (HAS_SIZES) setupSizeChart();
   setupImageZoom();
 
-  /* Runs after every answer, and once at startup in case a browser restored
-     an earlier pick. Nothing here is "shown once": the block is either on or
-     off, so a family cannot click past it and carry on. */
-  function refreshGroupBlock() {
+  var openGroupBlock = setupGroupBlock();
+  var shownFor = "";          // the blocked combination the pop-up last showed
+
+  /* Runs after every answer, and once at startup (quietly) in case a browser
+     restored an earlier pick. The red line under the question shows either
+     way; what the rule's `mode` decides is what goes with it - the hard stop,
+     or a pop-up the family can dismiss and carry on past. */
+  function refreshGroupBlock(trigger, quiet) {
     if (!CLOSED_GROUPS.length) return;
     var rule = blockedGroup();
     if (!rule) {
+      shownFor = "";
       // Only our own message is cleared: a "Please select a level." from a
       // failed checkout attempt has to survive an unrelated answer changing.
       if (blockErrShownOn) { hideErr(blockErrShownOn); blockErrShownOn = ""; }
@@ -908,7 +974,18 @@
 
     blockErrShownOn = blockErrorKey(rule);
     showErr(blockErrShownOn, rule.message);
-    showGroupBlock(rule);
+
+    if (ruleStops(rule)) {
+      showGroupBlock(rule);            // items and payment off the page
+      return;
+    }
+
+    hideGroupBlock();                  // warn only: the form stays usable
+    var key = ruleFields(rule).map(choiceValue).join(" / ");
+    if (key !== shownFor) {
+      shownFor = key;                  // once per combination, so it cannot nag
+      if (!quiet && openGroupBlock) openGroupBlock(rule, trigger);
+    }
   }
 
   form.addEventListener("change", function (e) {
@@ -917,7 +994,7 @@
     if (e.target.matches(".size") && e.target.value) hideErr("size-" + e.target.dataset.size);
     if (getLines().length) hideErr("products");
     // After hideErr above, so a still-blocked student keeps the message.
-    if (e.target.type === "radio") refreshGroupBlock();
+    if (e.target.type === "radio") refreshGroupBlock(e.target);
   });
 
   form.addEventListener("input", function (e) {
@@ -928,7 +1005,7 @@
   form.addEventListener("submit", function (e) { e.preventDefault(); validate(true); });
 
   showDeadline();
-  refreshGroupBlock();        // a browser-restored pick must be blocked too
+  refreshGroupBlock(null, true);   // a browser-restored pick must be caught too
 
   var closed = closedBecause();
   if (closed) {

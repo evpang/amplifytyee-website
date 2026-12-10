@@ -212,34 +212,41 @@ window.AMPLIFY_CONFIG = {
         { id: "combo",       code: "Combo",        name: "Concert Combo (Flower, Cookie & Card)", price: 11.00, available: true, image: "assets/img/WinterConcert/concert-combo.jpg" },
         { id: "happy-lemon", code: "HappyLemonGC", name: "Happy Lemon $25 Gift Card",             price: 25.00, available: true, image: "assets/img/WinterConcert/happy-lemon.jpg"   },
         { id: "kizuki",      code: "KizukiGC",     name: "Kizuki Ramen $25 Gift Card",            price: 25.00, available: true, image: "assets/img/WinterConcert/kizuki-ramen.jpg"  },
-        { id: "reindeer",    code: "Reindeer",     name: "Reindeer Headband",                     price:  6.00, available: true, image: "assets/img/WinterConcert/reindeer-headband.jpg" },
+        { id: "reindeer",    code: "Reindeer",     name: "Reindeer Headband",                     price:  7.00, available: true, image: "assets/img/WinterConcert/reindeer-headband.jpg" },
         { id: "hot-cocoa",   code: "HotCocoa",     name: "Hot Chocolate",                         price:  5.00, available: true, image: "assets/img/WinterConcert/hot-chocolate.jpg" }
       ],
 
       /* Groups whose concert has already happened. The page still sells for the
          later concert, so the store cannot simply close: instead each rule here
-         names the answers it covers, and a student matching ALL of them gets a
-         pop-up and cannot check out. "message" is the headline (it is also the
-         red line under the question, so end it with a full stop and keep it
-         short); "detail" is the smaller line under it in the pop-up.
+         names the answers it covers, and a student matching ALL of them is held
+         back. "message" is the headline (it is also the red line under the
+         question, so end it with a full stop and keep it short); "detail" is the
+         smaller line under it. "mode" says how hard the rule bites:
 
-         Every key except "message" and "detail" is the name of a radio group on
-         the page ("elective", "level"), and its value lists the answers the rule
-         covers. Delete a rule - or the whole array - to let those families order
-         again. Entry/Intermediate Band and Orchestra and Entry Choir played on
-         Dec 9; everyone else plays Dec 15. */
+           "warn" - a pop-up and the red line, but the family CAN still order.
+           "stop" - a hard stop: the items and payment panels come off the page
+                    and checkout is refused. A rule with no mode stops, which is
+                    the safe way round if someone adds one in a hurry.
+
+         Every other key is the name of a radio group on the page ("elective",
+         "level"), and its value lists the answers the rule covers. Delete a rule
+         - or the whole array - to let those families order unwarned. Entry/
+         Intermediate Band and Orchestra and Entry Choir played on Dec 9;
+         everyone else plays Dec 15. */
       CLOSED_GROUPS: [
         {
           elective: ["Band", "Orchestra"],
           level: ["Entry(6)", "Intermediate(7)"],
           message: "Pre-order for Dec 9 concert is closed.",
-          detail: "Please email amplifytyee@gmail.com with any questions."
+          detail: "Please email amplifytyee@gmail.com with any questions.",
+          mode: "warn"
         },
         {
           elective: ["Choir"],
           level: ["Entry(6)"],
           message: "Pre-order for Dec 9 concert is closed.",
-          detail: "Please email amplifytyee@gmail.com with any questions."
+          detail: "Please email amplifytyee@gmail.com with any questions.",
+          mode: "warn"
         }
       ],
 
