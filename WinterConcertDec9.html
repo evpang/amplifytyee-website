@@ -35,16 +35,22 @@ body { --edge: clamp(16px, 2.6vw, 48px); }
 
 /* Gallery ---------------------------------------------------------------- */
 /* Wider than the site's .wrap on purpose: the photos get the whole window
-   apart from the side margin. Masonry by CSS columns - every column is the
-   same width, so pictures of different heights still stack with no gaps. */
+   apart from the side margin. Three across at every desktop width - a real
+   grid rather than CSS columns, so the pictures line up in rows instead of
+   staggering, and the count does not change from 2 to 4 with the window.
+   Two across on a tablet, one on a phone. */
 .gallery { padding: 10px var(--edge) 4px; }
-.gallery-grid { column-count: 3; column-gap: 6px; }
-@media (max-width: 1100px) { .gallery-grid { column-count: 2; } }
-@media (max-width: 620px)  { .gallery-grid { column-count: 1; } }
-@media (min-width: 1700px) { .gallery-grid { column-count: 4; } }
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  /* A taller picture keeps its own height instead of stretching the two
+     beside it out of shape. */
+  align-items: start;
+}
+@media (max-width: 760px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .gallery-grid { grid-template-columns: 1fr; } }
 
 .photo {
-  position: relative; margin: 0 0 6px; break-inside: avoid; page-break-inside: avoid;
+  position: relative; margin: 0;
   border-radius: 6px; overflow: hidden; background: var(--bg-alt);
 }
 /* The picture itself is a button: tapping it opens the big version. */

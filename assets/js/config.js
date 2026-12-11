@@ -85,7 +85,7 @@ window.AMPLIFY_CONFIG = {
   DEFAULTS: {
 
     /* Largest quantity a family can order of any one item. */
-    MAX_QTY: 5,
+    MAX_QTY: 8,
 
     /* ----------------------------------------------------------------------
        Where to send parents after a paid order, and how long the receipt
@@ -217,7 +217,7 @@ window.AMPLIFY_CONFIG = {
         /* `note` is optional small print under the price - here, how a family
            loads more than $10. */
         { id: "ewallet",     code: "eWallet",      name: "Concert eWallet",                       price: 10.00, available: true, image: "assets/img/WinterConcert/ewallet.jpg",
-          note: "Pre-loaded funds for concessions. Choose multiple quantities for higher dollar amounts" }
+          note: "Pre-loaded funds for concessions. Increase quantity for larger dollar amount" }
       ],
 
       /* Groups whose concert has already happened. The page still sells for the
