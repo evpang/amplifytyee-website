@@ -210,8 +210,9 @@ window.AMPLIFY_CONFIG = {
          is stored instead (that is what the hoodie store does). */
       PRODUCTS: [
         { id: "combo",       code: "Combo",        name: "Concert Combo (Flower, Cookie & Card)", price: 11.00, available: true, image: "assets/img/WinterConcert/concert-combo.jpg" },
-        { id: "happy-lemon", code: "HappyLemonGC", name: "Happy Lemon $25 Gift Card",             price: 25.00, available: true, image: "assets/img/WinterConcert/happy-lemon.jpg"   },
-        /* Sold out 2026-12-14. Flip back to true when there are more. */
+        /* Both gift cards sold out - Happy Lemon 2026-12-15, Kizuki 2026-12-14.
+           Flip either back to true when there are more. */
+        { id: "happy-lemon", code: "HappyLemonGC", name: "Happy Lemon $25 Gift Card",             price: 25.00, available: false, image: "assets/img/WinterConcert/happy-lemon.jpg"   },
         { id: "kizuki",      code: "KizukiGC",     name: "Kizuki Ramen $25 Gift Card",            price: 25.00, available: false, image: "assets/img/WinterConcert/kizuki-ramen.jpg"  },
         { id: "reindeer",    code: "Reindeer",     name: "Reindeer Headband",                     price:  7.00, available: true, image: "assets/img/WinterConcert/reindeer-headband.jpg" },
         { id: "hot-cocoa",   code: "HotCocoa",     name: "Hot Chocolate",                         price:  5.00, available: true, image: "assets/img/WinterConcert/hot-chocolate.jpg" },
