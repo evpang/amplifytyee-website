@@ -185,7 +185,11 @@ window.AMPLIFY_CONFIG = {
       LABEL: "Winter Concert Fundraiser",
       ITEM_NOUN: "item",
 
-      ORDERING_OPEN: true,
+      /* Closed 2026-12-15 by the maintainer: pre-orders are done. false here
+         shuts the store whatever the date says - the whole form goes, so
+         there are no items, no totals and no PayPal. Flip back to true to
+         reopen. */
+      ORDERING_OPEN: false,
       ORDER_CLOSE_DATE: "",          /* no deadline yet - set one when you have it */
 
       SIZES: [],                     /* none: these are not garments */
@@ -258,6 +262,7 @@ window.AMPLIFY_CONFIG = {
 
       THANK_YOU: "Your order will be ready for pickup at the winter concert.",
 
+      /* Shown in the notice once ordering has closed. Leave out for none. */
       CLOSED_NOTE: "Orders are picked up at the winter concert."
     }
 
