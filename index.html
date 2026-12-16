@@ -98,19 +98,41 @@
 
   <section class="section" id="mission">
     <div class="wrap">
-      <div class="grid grid-2" style="align-items:center; gap:40px;">
-        <div>
-          <span class="eyebrow">&#10024; Our Mission</span>
-          <blockquote class="mission-quote">
-            To create a vibrant, inclusive music community where students explore, grow, and excel.
-          </blockquote>
-        </div>
+      <!-- The mission runs across the top, then the two lists sit side by side
+           underneath - goals on the left, what the money bought on the right.
+           .grid-2 is auto-fit at minmax(310px, 1fr), so they stack on a phone
+           with no extra rule. align-items:start keeps the shorter list from
+           stretching to match the taller one. -->
+      <div>
+        <span class="eyebrow">&#10024; Our Mission</span>
+        <!-- site.css caps .mission-quote at 34ch, which suited it when it shared
+             a row with the goals list. Across the top it runs the full width of
+             the wrap instead, so the cap is lifted here rather than in the
+             stylesheet - no other page uses this class. -->
+        <blockquote class="mission-quote" style="max-width:none;">
+          To create a vibrant, inclusive music community where students explore, grow, and excel.
+        </blockquote>
+      </div>
+
+      <div class="grid grid-2" style="align-items:start; gap:40px; margin-top:38px;">
         <div>
           <h2>&#127919; Goals Include</h2>
           <ul class="check-list">
             <li>Support student experiences through fundraising, performances, field trips, and volunteer coordination</li>
             <li>Offer financial support for instruments, costume attire, sheet music, supplies, guest lectures, and more</li>
             <li>Strengthen communication and partnerships between families and the music department</li>
+          </ul>
+        </div>
+        <div>
+          <h2>&#127932; Your Donations At Work This Year</h2>
+          <ul class="check-list">
+            <li>New violas for orchestra</li>
+            <li>WMEA teacher conference registration</li>
+            <li>Master instructors at orchestra retreat</li>
+            <li>New equipment for band</li>
+            <li>Financial assistance for students in need</li>
+            <li>Choir piano accompanist for the winter concert</li>
+            <li>And much more</li>
           </ul>
         </div>
       </div>
